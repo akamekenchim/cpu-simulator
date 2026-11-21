@@ -1,0 +1,38 @@
+# ---- File sinh ra khi build (Makefile để hết trong build/) ----
+build/
+
+# --- File luyện tập ---
+practice_asm/
+
+# Phòng khi lỡ build bằng gcc tay ở chỗ khác
+*.o
+*.obj
+*.d
+*.exe
+*.out
+*.a
+*.lib
+*.dll
+*.so
+*.pdb
+*.ilk
+
+# ---- Editor / IDE ----
+# Giữ lại cấu hình VS Code dùng chung (build task, debug, extension gợi ý)
+.vscode/*
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+*.swp
+*~
+
+# ---- Hệ điều hành ----
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# ---- Debug / crash dump ----
+*.dmp
+*.stackdump
+core
