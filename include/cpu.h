@@ -3,7 +3,7 @@
 
 #include <stdint.h>
 #include <stdbool.h>
-
+#define MEM_SIZE (64 * 1024)
 /**
  * volatile:     RAX, RCX, RDX, R8, R9, R10, R11, RDI 
  * non-volatile: RBX, R12, R13, R14, R15, RSP, RBP, RSI 
@@ -22,6 +22,7 @@ typedef struct {
     uint64_t reg[REG_COUNT];
     uint64_t rip;
     bool zf, sf, cf, of;
+    uint8_t mem[MEM_SIZE];
 } Cpu;
 
 void     cpu_init(Cpu *c);
