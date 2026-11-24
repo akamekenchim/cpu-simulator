@@ -63,3 +63,33 @@ uint64_t alu_sub(Cpu *c, uint64_t a, uint64_t b, int bits) {
 void alu_cmp(Cpu *c, uint64_t a, uint64_t b, int bits) {
     (void)alu_sub(c, a, b, bits);
 }
+
+
+static int64_t sext(uint64_t v, int bits) {
+    bool sign = v & sign_bit(bits);
+    if(!sign){
+        return (int64_t)v;
+    }
+    else{
+        if(bits == 64){
+            return (int64_t)v;
+        }
+        uint64_t bitmask = width_mask(64 - bits);
+        bitmask <<= bits;
+        return (int64_t)(v | bitmask);
+    }
+}
+
+uint64_t alu_imul(Cpu *c, uint64_t a, uint64_t b, int bits) {
+    uint64_t m  = width_mask(bits);
+    int64_t  sa = sext(a & m, bits);
+    int64_t  sb = sext(b & m, bits);
+    int64_t  p;
+    bool ovf64  = __builtin_mul_overflow(sa, sb, &p);
+    uint64_t r  = (uint64_t)p & m;
+
+    bool overflow = ovf64 || sext(r, bits) != p;
+    c->cf = overflow;
+    c->of = overflow;
+    return r;
+}

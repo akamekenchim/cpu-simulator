@@ -5,7 +5,6 @@
 #include <stdbool.h>
 #include "cpu.h"
 
-typedef enum F { FAULT_NONE = 0, FAULT_MEM_OOB, FAULT_BAD_WIDTH } Fault;
 
 typedef struct {
     bool    has_base, has_index;

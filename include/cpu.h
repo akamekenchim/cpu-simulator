@@ -12,6 +12,9 @@
 typedef enum Reg { RAX, RCX, RDX, RBX, RSP, RBP, RSI, RDI,
            R8, R9, R10, R11, R12, R13, R14, R15, REG_COUNT } Reg;
 
+typedef enum F { FAULT_NONE = 0, FAULT_MEM_OOB, FAULT_BAD_WIDTH, 
+                FAULT_BAD_OPERAND, FAULT_BAD_OPCODE } Fault;
+
 /**
  * zf: 0->1 when an operation gives exactly zero
  * sf: 0->1 when the result of an operation is negative
