@@ -77,8 +77,38 @@ Fault exec_inst(Cpu *c, const Inst *in) {
         r = alu_imul(c, a, b, d->bits);
         TRY(write_opnd(c, d, r));
         break;
+    case OP_JMP:
+        TRY(read_opnd(c, d, &a));
+        c->rip = a;
+        break;
+    case OP_JCC:
+        TRY(read_opnd(c, d, &a));
+        bool jump_cond = cond_eval(c, in->cond);
+        if(jump_cond){
+            c->rip = a;
+        }
+        break;
+    case OP_HLT:
+        c->halted = true;
+        break;
     default:
         return FAULT_BAD_OPCODE;
     }
     return FAULT_NONE;
+}
+
+bool cond_eval(Cpu *c, Cond cc){
+    switch (cc){
+        case CC_E:      return c->zf;
+        case CC_NE:     return !c->zf;
+        case CC_B:      return c->cf;
+        case CC_AE:     return !c->cf;
+        case CC_BE:     return c->cf || c->zf;
+        case CC_A:      return !c->cf && !c->zf;
+        case CC_L:      return (c->of != c->sf);
+        case CC_GE:     return (c->of == c->sf);
+        case CC_LE:     return (c->of != c->sf) || c->zf;
+        case CC_G:      return (c->of == c->sf) && !c->zf;
+        default:        return false;
+    }
 }

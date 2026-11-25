@@ -13,7 +13,7 @@ typedef enum Reg { RAX, RCX, RDX, RBX, RSP, RBP, RSI, RDI,
            R8, R9, R10, R11, R12, R13, R14, R15, REG_COUNT } Reg;
 
 typedef enum F { FAULT_NONE = 0, FAULT_MEM_OOB, FAULT_BAD_WIDTH, 
-                FAULT_BAD_OPERAND, FAULT_BAD_OPCODE } Fault;
+                FAULT_BAD_OPERAND, FAULT_BAD_OPCODE, FAULT_BAD_RIP, FAULT_STEP_LIMIT } Fault;
 
 /**
  * zf: 0->1 when an operation gives exactly zero
@@ -25,6 +25,7 @@ typedef struct {
     uint64_t reg[REG_COUNT];
     uint64_t rip;
     bool zf, sf, cf, of;
+    bool halted;
     uint8_t mem[MEM_SIZE];
 } Cpu;
 

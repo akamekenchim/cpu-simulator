@@ -5,7 +5,10 @@
 #include "cpu.h"
 #include "mem.h"
 
-typedef enum { OP_MOV, OP_MOVZX, OP_LEA, OP_ADD, OP_SUB, OP_CMP, OP_IMUL } Opcode;
+typedef enum { OP_MOV, OP_MOVZX, OP_LEA, OP_ADD, OP_SUB, OP_CMP, OP_IMUL,
+               OP_JMP, OP_JCC, OP_HLT } Opcode;
+typedef enum { CC_E, CC_NE, CC_B, CC_AE, CC_BE, CC_A,
+               CC_L, CC_GE, CC_LE, CC_G } Cond;
 typedef enum { OPND_NONE, OPND_REG, OPND_IMM, OPND_MEM } OperandKind;
 /**
  * bits: 8/16/32/64 
@@ -27,6 +30,7 @@ typedef struct {
  */
 typedef struct {
     Opcode  op;
+    Cond cond;
     Operand dst, src;
 } Inst;
 
