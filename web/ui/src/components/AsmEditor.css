@@ -1,0 +1,23 @@
+/* In-place highlighted editor: gutter + highlighted <pre> layer + transparent textarea on top.
+   Everything shares one font / line-height so glyphs line up; the scroller is .asm-ed itself. */
+.asm-ed { --ed-lh: calc(var(--fs-md) * 1.5); flex: 1 1 auto; min-height: 0; display: flex; align-items: stretch; overflow: auto;
+  font-family: var(--font-mono); font-size: var(--fs-md); line-height: var(--ed-lh); tab-size: 4; background: var(--c-surface); }
+.asm-ed__gutter, .asm-ed__body { min-height: max-content; }
+.asm-ed__gutter { position: sticky; left: 0; z-index: 2; flex: none; background: var(--c-surface); padding: 0 var(--sp-2) 0 var(--sp-2); border-right: 1px solid var(--c-border, transparent); }
+.asm-ed__gl { height: var(--ed-lh); min-width: 3.2em; }
+.asm-ed__gl[data-current="true"] { color: var(--c-accent); font-weight: 800; opacity: 1; }
+.asm-ed__gl[data-error="true"] { color: var(--c-danger); opacity: 1; font-weight: 800; }
+
+.asm-ed__body { position: relative; flex: 1 0 auto; min-width: 0; }
+.asm-ed__pre { padding: 0 3ch 0 var(--sp-3); pointer-events: none; }
+.asm-ed__row { height: var(--ed-lh); white-space: pre; }
+.asm-ed__row[data-current="true"] { background: var(--c-accent-soft); box-shadow: inset var(--hl-w) 0 0 var(--c-accent); }
+.asm-ed__row[data-error="true"] { background: rgba(255,107,107,.14); box-shadow: inset var(--hl-w) 0 0 var(--c-danger); }
+.asm-ed__ph { color: var(--c-text-muted); opacity: .6; font-style: italic; }
+/* Same glyph metrics as the plain text so the caret stays aligned. */
+.asm-ed .code-cmt { font-size: 1em; flex: none; overflow: visible; text-overflow: clip; }
+
+.asm-ed__ta { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0 3ch 0 var(--sp-3); border: 0; outline: 0; resize: none;
+  overflow: hidden; background: transparent; color: transparent; caret-color: var(--c-text); font: inherit; line-height: inherit; tab-size: 4; white-space: pre; }
+.asm-ed__ta::selection { background: var(--c-accent-soft); color: transparent; }
+.asm-ed__ta:read-only { cursor: default; }

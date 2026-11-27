@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import type { ReactNode } from 'react'
 import Panel from './Panel'
+import AsmEditor from './AsmEditor'
 import { splitComment } from '../utils/asmText'
-import type { FaultName, ParseError, ProgramInfo } from '../engine/types'
+import type { FaultName, ProgramInfo, ProgramSummary } from '../engine/types'
+import type { UseEditor } from '../hooks/useEditor'
 import './CodePanel.css'
 
 const FAULT_MSG: Record<string, string> = {
@@ -38,55 +40,39 @@ function buildRows(program: ProgramInfo): Row[] {
   return rows
 }
 
-interface Props { gridArea?: string; program: ProgramInfo; running: boolean; onLoadSource: (src: string) => ParseError[]; rip: number; halted: boolean; fault: FaultName; actions?: ReactNode }
+interface Props { gridArea?: string; program: ProgramInfo; running: boolean; editor: UseEditor; programs: ProgramSummary[]; rip: number; halted: boolean; fault: FaultName; actions?: ReactNode }
 
-export default function CodePanel({ gridArea, program, running, onLoadSource, rip, halted, fault, actions }: Props) {
+export default function CodePanel({ gridArea, program, running, editor, programs, rip, halted, fault, actions }: Props) {
   const cur = useRef<HTMLLIElement>(null)
   useEffect(() => { cur.current?.scrollIntoView({ block: 'nearest' }) }, [rip, program])
-  const [editing, setEditing] = useState(false)
-  const [src, setSrc] = useState('')
-  const [errors, setErrors] = useState<ParseError[]>([])
   const rows = useMemo<Row[]>(() => buildRows(program), [program])
 
-  const curRow = rows.find((r) => r.kind === 'ins' && r.idx === rip) as Extract<Row, { kind: 'ins' }> | undefined
 
-  const startEdit = () => { setSrc(program.source); setErrors([]); setEditing(true) }
-  const submit = () => {
-    const errs = onLoadSource(src)
-    setErrors(errs)
-    if (errs.length === 0) setEditing(false)
-  }
-  const editBtn = editing ? null : (
-    <button className="btn btn--sm" onClick={startEdit} disabled={running} title={running ? 'Hãy Pause trước khi sửa' : 'Sửa code'}>✎ Sửa code</button>
-  )
-
-  if (editing) {
-    return (
-      <Panel gridArea={gridArea} title="Soạn chương trình" subtitle="Assembly" className="code-panel">
-        <textarea className="field code-edit" value={src} onChange={(e) => setSrc(e.target.value)}
-          spellCheck={false} aria-label="Mã assembly" />
-        {errors.length > 0 && (
-          <ul className="code-errors" role="alert">
-            {errors.map((er, i) => <li key={i}>Dòng {er.line}: {er.message}</li>)}
-          </ul>
-        )}
-        <div className="code-edit__bar">
-          <button className="btn btn--primary btn--sm" onClick={submit}>Nạp chương trình</button>
-          <button className="btn btn--sm" onClick={() => setEditing(false)}>Huỷ</button>
-        </div>
-      </Panel>
-    )
-  }
+  const { custom } = editor
+  // In custom mode the engine state only describes the draft when it was assembled from it.
+  const live = !custom || editor.clean
+  const curRow = live ? rows.find((r) => r.kind === 'ins' && r.idx === rip) as Extract<Row, { kind: 'ins' }> | undefined : undefined
+  const curLine = live ? (program.srcLine?.[rip] ?? null) : null
+  const copyPick = custom ? (
+    <select className="field code-copy" aria-label="Chép từ bài mẫu" value="" title="Chép source của một bài mẫu vào khung soạn"
+      onChange={(e) => { if (e.target.value !== '') editor.copyDemo(Number(e.target.value)); e.currentTarget.blur() }}>
+      <option value="">Chép bài mẫu…</option>
+      {programs.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+    </select>
+  ) : null
   return (
-    <Panel gridArea={gridArea} title="Chương trình (ASM)" subtitle={program.title} actions={<>{editBtn}{actions}</>} className="code-panel">
-      {fault !== 'NONE' && (
+    <Panel gridArea={gridArea} title="Chương trình (ASM)" subtitle={custom ? 'Tự viết ASM' : program.title} actions={<>{copyPick}{actions}</>} className="code-panel">
+      {live && fault !== 'NONE' && (
         <div className="code-banner code-banner--fault" role="alert">
           <strong>{fault}</strong> — {FAULT_MSG[fault] ?? fault}
         </div>
       )}
-      {halted && fault === 'NONE' && (
+      {live && halted && fault === 'NONE' && (
         <div className="code-banner code-banner--halt" role="status">HLT — đã dừng</div>
       )}
+      {custom ? (
+        <AsmEditor value={editor.draft} onChange={editor.setDraft} readOnly={running} errors={editor.errors} currentLine={curLine} />
+      ) : (
       <ol className="code-list">
         {rows.map((r, k) => {
           if (r.kind === 'blank') return (
@@ -108,10 +94,16 @@ export default function CodePanel({ gridArea, program, running, onLoadSource, ri
           )
         })}
       </ol>
+      )}
+      {custom && editor.errors.length > 0 && (
+        <ul className="code-errors" role="alert">
+          {editor.errors.map((er, i) => <li key={i}>Dòng {er.line}: {er.message}</li>)}
+        </ul>
+      )}
       <div className="code-now" aria-live="polite">
         <div className="code-now__t">Dòng đang chạy{!halted && curRow ? ` · Dòng ${curRow.ln} · lệnh #${curRow.idx}` : ''}</div>
         {halted || !curRow ? (
-          <div className="code-now__cmt">Đã dừng</div>
+          <div className="code-now__cmt">{live ? 'Đã dừng' : 'Chưa nạp — bấm Step hoặc Run để chạy code đang soạn'}</div>
         ) : (
           <>
             <code className="code-now__ins">{curRow.text}</code>

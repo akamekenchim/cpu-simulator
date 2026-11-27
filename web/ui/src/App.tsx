@@ -7,11 +7,13 @@ import MemoryPanel from './components/MemoryPanel'
 import StackPanel from './components/StackPanel'
 import ControlBar from './components/ControlBar'
 import { useCpu } from './hooks/useCpu'
+import { useEditor } from './hooks/useEditor'
 import { REG_INDEX } from './engine/types'
 import type { CpuEngine } from './engine/types'
 
 export default function App({ engine }: { engine: CpuEngine }) {
   const cpu = useCpu(engine)
+  const editor = useEditor(cpu)
   const { state, diff, program } = cpu
   const rsp = Number(state.reg[REG_INDEX.rsp])
   const rbp = Number(state.reg[REG_INDEX.rbp])
@@ -20,9 +22,9 @@ export default function App({ engine }: { engine: CpuEngine }) {
       <Header />
       <main className="app-main">
         <Panel gridArea="controls" className="panel--controls">
-          <ControlBar cpu={cpu} />
+          <ControlBar cpu={cpu} editor={editor} />
         </Panel>
-        <CodePanel gridArea="asm" program={program} running={cpu.running} onLoadSource={cpu.loadSource} rip={state.rip} halted={state.halted} fault={state.fault} />
+        <CodePanel gridArea="asm" program={program} running={cpu.running} editor={editor} programs={cpu.programs} rip={state.rip} halted={state.halted} fault={state.fault} />
         <div className="app-col app-col--2">
           <RegistersPanel gridArea="regs" state={state} diff={diff} program={program} />
           <FlagsPanel gridArea="flags" flags={state.flags} diff={diff} />
