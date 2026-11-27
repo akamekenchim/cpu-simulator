@@ -1,7 +1,7 @@
 .mem-ctl { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; justify-content: flex-end; }
 .mem-addr { font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--c-text-muted); display: inline-flex; align-items: center; gap: 2px; }
 .mem-addr .field { width: 5.5em; }
-.mem-dump { font-size: var(--fs-sm); text-align: left; }
+.mem-dump { width: max-content; min-width: 100%; font-size: var(--fs-sm); text-align: left; }
 .mem-row { display: flex; gap: var(--sp-3); align-items: baseline; padding: 1px 0; }
 .mem-a { color: var(--c-line-gold); }
 .mem-bytes { display: flex; gap: 0.5ch; }

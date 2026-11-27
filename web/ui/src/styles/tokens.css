@@ -15,7 +15,8 @@
   --c-off: #3a3a42;
   --c-danger: #ff6b6b;
   --c-ok: #6fd3a0;
-  --g-header: linear-gradient(100deg, #5a1636 0%, #2a0f1d 45%, #0b0b0f 100%);
+  --g-header: linear-gradient(100deg, #f0679a 0%, #a8275a 40%, #3a0f26 72%, #0b0b0f 100%);
+  --hl-w: 4px;
   --g-button: linear-gradient(135deg, #f58bb3 0%, #e2477f 100%);
 
   --font-ui: 'Nunito', system-ui, sans-serif;
@@ -23,6 +24,7 @@
 
   /* base ~16px ở laptop, ~20px ở >=1920px */
   --fs-base: clamp(16px, 0.5vw + 6.4px, 20px);
+  --fs-base-proj: clamp(20px, 0.625vw + 8px, 25px);
   --fs-xs: clamp(0.75rem, 0.35vw + 0.6rem, 0.95rem);
   --fs-sm: clamp(0.875rem, 0.4vw + 0.7rem, 1.1rem);
   --fs-md: clamp(1rem, 0.45vw + 0.8rem, 1.25rem);
@@ -39,6 +41,14 @@
 
   --t-fast: 150ms; --t-med: 250ms;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Chế độ máy chiếu: chữ to hơn (~+25%), viền highlight dày, chữ muted tương phản hơn. */
+:root[data-projector="on"] {
+  --fs-base: var(--fs-base-proj);
+  --hl-w: 7px;
+  --c-text-muted: #d4cfd6;
+  --c-frame: #b4b4be;
 }
 
 @media (prefers-reduced-motion: reduce) {

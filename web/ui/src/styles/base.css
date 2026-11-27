@@ -15,7 +15,7 @@ body {
 h1, h2, h3, p { margin: 0; }
 button { font: inherit; color: inherit; }
 code, pre, .mono { font-family: var(--font-mono); }
-:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 2px; border-radius: var(--r-sm); }
+:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 2px; box-shadow: 0 0 0 5px var(--c-accent-soft); }
 ::selection { background: var(--c-accent-soft); }
 * { scrollbar-width: thin; scrollbar-color: var(--c-frame) transparent; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }

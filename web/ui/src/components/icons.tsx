@@ -17,3 +17,4 @@ export const ChipIcon = (p: P) => <Icon {...p}><rect x="6" y="6" width="12" heig
 export const MemoryIcon = (p: P) => <Icon {...p}><rect x="3" y="7" width="18" height="10" rx="2" /><path d="M7 11v2M11 11v2M15 11v2M7 17v3M12 17v3M17 17v3" /></Icon>
 export const StackIcon = (p: P) => <Icon {...p}><path d="M12 3l9 5-9 5-9-5z" /><path d="M3 13l9 5 9-5" /></Icon>
 export const FlagIcon = (p: P) => <Icon {...p}><path d="M5 21V4M5 4h12l-2 4 2 4H5" /></Icon>
+export const ProjectorIcon = (p: P) => <Icon {...p}><rect x="2" y="7" width="20" height="10" rx="3" /><circle cx="15" cy="12" r="3" /><path d="M6 17v2M18 17v2M6 11h3" /></Icon>
