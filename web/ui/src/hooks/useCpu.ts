@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   createEngine, computeDiff, emptyDiff,
-  type CpuEngine, type CpuState, type ParseError, type ProgramInfo, type ProgramSummary, type StateDiff,
+  type CpuEngine, type CpuState, type MemAccess, type ParseError, type ProgramInfo, type ProgramSummary, type StateDiff,
 } from '../engine/index.ts';
 import { mergeDiff } from '../engine/diff.ts';
 
@@ -36,6 +36,11 @@ export interface UseCpu {
   /** Giới hạn bước hiệu lực của bài hiện tại = program.stepLimit ?? RUN_STEP_LIMIT. */
   stepLimit: number;
   lastMemWrite?: number;
+  /** Truy cập bộ nhớ của lệnh CUỐI trong lần cập nhật gần nhất (= state.access). Rỗng sau reset/load. */
+  access: MemAccess;
+  /** Địa chỉ đầu của truy cập gần nhất (ưu tiên write, rồi read; lệnh cuối không đụng bộ nhớ
+   *  thì lấy byte đổi thấp nhất trong diff; không có gì thì giữ giá trị cũ). Để Memory view tự nhảy. */
+  lastMemAccess?: number;
 }
 
 interface Core { engine: CpuEngine; programs: ProgramSummary[]; program: ProgramInfo; state: CpuState }
@@ -59,6 +64,7 @@ export function useCpu(engineArg?: CpuEngine, initialProgramId?: number): UseCpu
   const [running, setRunning] = useState(false);
   const [speedMs, setSpeedMs] = useState(DEFAULT_SPEED_MS);
   const [lastMemWrite, setLastMemWrite] = useState<number | undefined>(undefined);
+  const [lastMemAccess, setLastMemAccess] = useState<number | undefined>(undefined);
 
   const stepLimit = program.stepLimit ?? RUN_STEP_LIMIT;
 
@@ -75,12 +81,15 @@ export function useCpu(engineArg?: CpuEngine, initialProgramId?: number): UseCpu
     stateRef.current = next;
     setState(next);
     setDiff(d);
+    let lo: number | undefined;
     if (d.mem.size > 0) {
       // Không dùng Math.min(...set): diff gộp (runToEnd) có thể rất lớn -> tràn stack khi spread.
-      let lo = Infinity;
+      lo = Infinity;
       for (const a of d.mem) if (a < lo) lo = a;
       setLastMemWrite(lo);
     }
+    const hit = next.access.writes[0]?.addr ?? next.access.reads[0]?.addr ?? lo;
+    if (hit !== undefined) setLastMemAccess(hit);
   }, []);
 
   const resync = useCallback(() => {
@@ -89,6 +98,7 @@ export function useCpu(engineArg?: CpuEngine, initialProgramId?: number): UseCpu
     setState(next);
     setDiff(emptyDiff());
     setLastMemWrite(undefined);
+    setLastMemAccess(undefined);
   }, [engine]);
 
   const step = useCallback(() => {
@@ -185,5 +195,6 @@ export function useCpu(engineArg?: CpuEngine, initialProgramId?: number): UseCpu
   return {
     programs, program, state, diff, running, speedMs, setSpeed,
     load, loadSource, step, run, pause, reset, runToEnd, stepLimit, lastMemWrite,
+    access: state.access, lastMemAccess,
   };
 }

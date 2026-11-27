@@ -15,20 +15,29 @@
 }
 .app-main > * { min-width: 0; min-height: 0; }
 
-/* >=1100px: vừa 1 màn hình. Hàng: controls auto | regs+memory | regs+memory | flags+stack.
-   Regs và Memory chiếm hàng 2-3 (cao); Flags + Stack ở hàng cuối (>=190px). */
+/* Cột bọc: <1100px dùng display:contents để các panel tự vào grid-area như cũ. */
+.app-col { display: contents; }
+
+/* >=1100px: vừa 1 màn hình, 3 cột độc lập (mỗi cột flex column):
+   col1 Chương trình | col2 Thanh ghi (theo nội dung) + Cờ | col3 Bộ nhớ + Ngăn xếp (chia đôi; Stack trống thì thu gọn). */
 @media (min-width: 1100px) {
   .app { height: 100vh; }
   .app-main {
     grid-template-columns: minmax(280px, 1.1fr) minmax(0, 1fr) minmax(0, 0.9fr);
-    /* regs = hàng 2-3 (cao), memory = hàng 2, stack = hàng 3 + flags (nhận phần còn lại) */
-    grid-template-rows: auto minmax(0, 1.5fr) minmax(0, 1fr) minmax(190px, auto);
+    grid-template-rows: auto minmax(0, 1fr);
     grid-template-areas:
       "controls controls controls"
-      "asm regs memory"
-      "asm regs memory"
-      "asm flags stack";
+      "asm col2 col3";
   }
+  .app-col { display: flex; flex-direction: column; gap: inherit; grid-area: auto; min-height: 0; }
+  .app-col--2 { grid-area: col2; }
+  .app-col--3 { grid-area: col3; }
+  .app-col > .panel { min-height: 0; }
+  .app-col--2 > .panel:first-child { flex: 0 1 auto; }
+  .app-col--2 > .panel:last-child { flex: 1 0 auto; }
+  .app-col--3 > .mem-panel { flex: 1 1 0; min-height: 150px; }
+  .app-col--3 > .stack-panel { flex: 1 1 0; }
+  .app-col--3 > .stack-panel--empty { flex: 0 0 auto; }
 }
 @media (min-width: 1600px) {
   .app-main { gap: var(--sp-5); padding: var(--sp-5) var(--sp-6) var(--sp-6); }
@@ -50,7 +59,7 @@
       "regs flags"
       "memory stack";
   }
-  .app-main > .panel { min-height: 260px; max-height: 70vh; }
+  .app-main > .panel, .app-col > .panel { min-height: 260px; max-height: 70vh; }
 }
 @media (max-width: 759px) {
   .app-main {

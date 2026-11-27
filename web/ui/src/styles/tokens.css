@@ -13,6 +13,9 @@
   --c-changed: #ffb547;
   --c-changed-bg: rgba(255, 181, 71, 0.12); /* nền rất nhẹ khi vừa đổi */
   --c-changed-fg: #ffd58a; /* chữ sáng, tương phản ~12:1 trên surface */
+  --c-read: #6cc4ff;
+  --c-read-bg: rgba(108, 196, 255, 0.12);
+  --c-read-fg: #b8e4ff;
   --c-on: var(--c-accent);
   --c-off: #3a3a42;
   --c-danger: #ff6b6b;

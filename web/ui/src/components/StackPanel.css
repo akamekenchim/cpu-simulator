@@ -13,7 +13,6 @@
 .stack-val { text-align: left; }
 .stack-off { font-family: var(--font-mono); color: var(--c-text-muted); font-size: var(--fs-xs); }
 /* Stack không đóng góp chiều cao hàng grid: cao theo hàng (do Cờ quyết định), nội dung cuộn trong panel. */
-.stack-panel { contain: size; }
 .stack-cell { grid-template-columns: 3.4em auto minmax(0, 1fr) auto; gap: var(--sp-2); }
 .stack-val { font-size: var(--fs-xs); white-space: nowrap; }
 .stack-addr, .stack-off { white-space: nowrap; }
@@ -28,3 +27,23 @@
 .stack-off { font-size: 0.75em; }
 .stack-addr { font-size: 0.85em; }
 @media (max-width: 1279px) { .stack-val { font-size: 0.7em; letter-spacing: -0.04em; } }
+
+/* ---- vòng 5: nhãn cố định, giá trị tự fit ---- */
+.stack-list { font-size: var(--fs-md); }
+.stack-cell { --ptr-w: calc(var(--fs-xs) * 6.2); grid-template-columns: var(--ptr-w) auto minmax(0, 1fr) auto; gap: 6px; font-size: inherit; }
+.stack-ptrs { font-family: var(--font-mono); font-size: var(--fs-xs); width: var(--ptr-w); white-space: nowrap; overflow: hidden; }
+.stack-val { font-size: var(--val-fs, 0.8em); letter-spacing: 0; overflow: hidden; }
+.stack-addr { font-size: var(--fs-xs); }
+.stack-off { font-size: var(--fs-xs); }
+.stack-ptr--both { color: var(--c-accent); }
+.stack-cell[data-rsp="true"][data-rbp="true"] { box-shadow: inset 0 0 0 2px var(--c-line-gold); }
+
+/* ---- vòng 6: cột gọn để giá trị 19 ký tự vừa; màu đọc ---- */
+.stack-cell { --ptr-w: calc(var(--fs-xs) * 3.4); grid-template-columns: var(--ptr-w) auto minmax(0, 1fr) auto; gap: 4px; padding: 3px 4px; }
+.stack-ptrs { overflow: visible; }
+.stack-ptr--both { font-size: 0.78em; line-height: 1.05; white-space: normal; display: block; }
+.stack-addr { font-size: calc(var(--fs-xs) * 0.9); }
+.stack-off { font-size: calc(var(--fs-xs) * 0.9); }
+.stack-cell[data-read="true"] { border-color: var(--c-read); background: var(--c-read-bg); animation: flash-read 900ms var(--ease); }
+.stack-cell[data-read="true"] .stack-val { color: var(--c-read-fg); }
+.stack-cell[data-changed="true"] { border-color: var(--c-changed); background: var(--c-changed-bg); animation: flash-changed 900ms var(--ease); }

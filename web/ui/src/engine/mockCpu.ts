@@ -6,8 +6,8 @@
 import { parseAsm, type Bits, type Inst, type MemRef, type Operand } from './asm.ts';
 import type { DemoProgram } from './demos.ts';
 import {
-  MEM_SIZE, REG_NAMES, type CpuEngine, type CpuState, type FaultName,
-  type LoadSourceResult, type ProgramInfo, type ProgramSummary,
+  EMPTY_ACCESS, MEM_SIZE, REG_NAMES, type CpuEngine, type CpuState, type FaultName,
+  type LoadSourceResult, type MemAccess, type ProgramInfo, type ProgramSummary,
 } from './types.ts';
 
 const M64 = (1n << 64n) - 1n;
@@ -32,6 +32,9 @@ export class MockCpu implements CpuEngine {
   private lastFault: FaultName = 'NONE';
   private steps = 0;
   private prog: Loaded | null = null;
+  // Access của lệnh vừa thực thi. Mỗi lệnh bắt đầu bằng EMPTY_ACCESS (không cấp phát); chỉ tạo
+  // object mới khi có truy cập đầu tiên -> object đã trả qua getState() không bao giờ bị mutate sau đó.
+  private access: MemAccess = EMPTY_ACCESS;
 
   // Snapshot mem chỉ copy lại khi mem thực sự đổi -> Run nhanh không copy 64 KiB mỗi tick
   // và diff có thể bỏ qua so sánh mem bằng ===.
@@ -96,11 +99,13 @@ export class MockCpu implements CpuEngine {
     this.memVersion++;
     this.lastFault = 'NONE';
     this.steps = 0;
+    this.access = EMPTY_ACCESS;
   }
 
   /** = api_step. Đã halted (hoặc chưa nạp): no-op, không đổi last_fault. */
   step(): FaultName {
     if (!this.prog || this.halted) return 'NONE';
+    this.access = EMPTY_ACCESS;   // chỉ xoá khi thật sự thực thi một lệnh
     const f = this.cpuStep(this.prog.code);
     if (f === 'NONE') this.steps++;
     this.lastFault = f;
@@ -133,6 +138,7 @@ export class MockCpu implements CpuEngine {
       fault: this.lastFault,
       steps: this.steps,
       mem: this.memSnap,
+      access: this.access,
     };
   }
 
@@ -167,10 +173,15 @@ export class MockCpu implements CpuEngine {
   private inRange(addr: bigint, bytes: number): boolean {
     return addr < BigInt(MEM_SIZE) && addr + BigInt(bytes) <= BigInt(MEM_SIZE);
   }
+  private record(kind: 'reads' | 'writes', addr: number, size: number): void {
+    if (this.access === EMPTY_ACCESS) this.access = { reads: [], writes: [] };
+    this.access[kind].push({ addr, size });
+  }
   private memRead(addr: bigint, bytes: number): bigint {
     if (![1, 2, 4, 8].includes(bytes)) throw new Fault('BAD_WIDTH');
     if (!this.inRange(addr, bytes)) throw new Fault('MEM_OOB');
     const a = Number(addr);
+    this.record('reads', a, bytes);   // sau kiểm tra -> truy cập OOB không được ghi nhận
     let v = 0n;
     for (let i = 0; i < bytes; i++) v |= BigInt(this.mem[a + i]) << BigInt(i * 8);
     return v;
@@ -179,6 +190,7 @@ export class MockCpu implements CpuEngine {
     if (![1, 2, 4, 8].includes(bytes)) throw new Fault('BAD_WIDTH');
     if (!this.inRange(addr, bytes)) throw new Fault('MEM_OOB');
     const a = Number(addr);
+    this.record('writes', a, bytes);  // ghi trùng giá trị cũ vẫn được ghi nhận
     let v = value & M64;
     for (let i = 0; i < bytes; i++) { this.mem[a + i] = Number(v & 0xffn); v >>= 8n; }
     this.memVersion++;

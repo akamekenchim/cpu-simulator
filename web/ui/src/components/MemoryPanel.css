@@ -16,3 +16,10 @@
 .mem-panel .panel__title { white-space: nowrap; }
 .mem-panel .mem-ctl { justify-content: flex-start; }
 .mem-panel .panel__actions { flex: 1 1 auto; justify-content: flex-end; }
+
+.mem-b[data-read="true"] { background: var(--c-read-bg); color: var(--c-read-fg); font-weight: 800; box-shadow: 0 0 0 2px var(--c-read); animation: flash-read 900ms var(--ease); }
+.mem-b[data-read="true"][data-changed="true"] { background: var(--c-changed-bg); color: var(--c-changed-fg); box-shadow: 0 0 0 2px var(--c-changed), 0 0 0 4px var(--c-read); animation: flash-changed 900ms var(--ease); }
+.mem-legend { font-size: var(--fs-xs); color: var(--c-text-muted); margin: 0 0 var(--sp-1); display: flex; align-items: center; gap: var(--sp-2); }
+.mem-sw { display: inline-block; width: .8em; height: .8em; border-radius: 2px; }
+.mem-sw--read { background: var(--c-read); }
+.mem-sw--write { background: var(--c-changed); margin-left: var(--sp-2); }

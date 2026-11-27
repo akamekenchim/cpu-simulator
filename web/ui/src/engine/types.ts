@@ -22,6 +22,17 @@ export type FaultName = (typeof FAULT_NAMES)[number];
 
 export const MEM_SIZE = 65536;
 
+/** Một lần truy cập bộ nhớ liên tục: [addr, addr+size). size = 1/2/4/8 byte. */
+export interface MemRange { addr: number; size: number }
+/** Truy cập bộ nhớ của MỘT lệnh, theo thứ tự xảy ra (ghi nhận tại mem_read/mem_write như mem.c).
+ *  `lea` chỉ tính địa chỉ (AGU) -> không có ở đây. */
+export interface MemAccess { reads: MemRange[]; writes: MemRange[] }
+/** Access rỗng dùng chung (đóng băng): UI KHÔNG được mutate. */
+export const EMPTY_ACCESS: MemAccess = Object.freeze({
+  reads: Object.freeze([]) as unknown as MemRange[],
+  writes: Object.freeze([]) as unknown as MemRange[],
+}) as MemAccess;
+
 export interface CpuState {
   reg: readonly bigint[];   // length 16, thứ tự REG_NAMES, giá trị uint64
   rip: number;              // chỉ số lệnh (như api_rip)
@@ -32,6 +43,9 @@ export interface CpuState {
   /** 64 KiB, snapshot. UI KHÔNG được mutate. Nếu mem không đổi giữa hai
    *  getState() thì engine trả lại CÙNG object (so sánh === để bỏ qua diff). */
   mem: Uint8Array;
+  /** Truy cập bộ nhớ của LỆNH VỪA THỰC THI. Rỗng sau reset/load và sau lệnh không đụng bộ nhớ.
+   *  Lệnh fault: chỉ gồm các truy cập đã qua kiểm tra hợp lệ trước khi fault. */
+  access: MemAccess;
 }
 
 export interface ProgramSummary {
