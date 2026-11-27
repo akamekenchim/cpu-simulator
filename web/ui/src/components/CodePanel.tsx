@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import Panel from './Panel'
+import { splitComment } from '../engine'
 import type { FaultName, ParseError, ProgramInfo } from '../engine/types'
 import './CodePanel.css'
 
@@ -11,30 +12,30 @@ const FAULT_MSG: Record<string, string> = {
 }
 
 type Row =
-  | { kind: 'blank' }
-  | { kind: 'note'; comment: string }
-  | { kind: 'label'; text: string }
-  | { kind: 'ins'; idx: number; text: string; comment: string }
+  | { kind: 'blank'; ln: number }
+  | { kind: 'note'; ln: number; comment: string }
+  | { kind: 'label'; ln: number; text: string }
+  | { kind: 'ins'; ln: number; idx: number; text: string; comment: string }
 
 function buildRows(program: ProgramInfo): Row[] {
   const sl = program.srcLine
-  if (!sl || !program.source) return program.lines.map((text, idx) => ({ kind: 'ins', idx, text, comment: '' }))
+  if (!sl || !program.source) return program.lines.map((text, idx) => ({ kind: 'ins', ln: idx + 1, idx, text, comment: '' }))
   const byLine = new Map<number, number>()
   sl.forEach((ln, i) => byLine.set(ln, i))
-  const out: Row[] = []
-  program.source.split('\n').forEach((raw, n) => {
-    const line = raw.replace(/\r$/, '')
-    const semi = line.indexOf(';')
-    const code = (semi >= 0 ? line.slice(0, semi) : line).trim()
-    const comment = semi >= 0 ? line.slice(semi + 1).trim() : ''
-    const idx = byLine.get(n + 1)
-    if (idx !== undefined) out.push({ kind: 'ins', idx, text: code || program.lines[idx], comment })
-    else if (/^[\w.$@]+:$/.test(code)) out.push({ kind: 'label', text: code })
-    else if (code) out.push({ kind: 'ins', idx: -1, text: code, comment })
-    else if (comment) out.push({ kind: 'note', comment })
-    else if (out.length && out[out.length - 1].kind !== 'blank') out.push({ kind: 'blank' })
+  const rows = program.source.split('\n').map((raw, n): Row => {
+    const ln = n + 1
+    const { code: rawCode, comment: cm } = splitComment(raw.replace(/\r$/, ''))
+    const code = rawCode.trim()
+    const comment = cm ?? ''
+    const idx = byLine.get(ln)
+    if (idx !== undefined) return { kind: 'ins', ln, idx, text: code || program.lines[idx], comment }
+    if (/^[\w.$@]+:$/.test(code)) return { kind: 'label', ln, text: code }
+    if (code) return { kind: 'ins', ln, idx: -1, text: code, comment }
+    if (cm !== null) return { kind: 'note', ln, comment }
+    return { kind: 'blank', ln }
   })
-  return out
+  while (rows.length && rows[rows.length - 1].kind === 'blank') rows.pop()
+  return rows
 }
 
 interface Props { gridArea?: string; program: ProgramInfo; running: boolean; onLoadSource: (src: string) => ParseError[]; rip: number; halted: boolean; fault: FaultName; actions?: ReactNode }
@@ -88,25 +89,27 @@ export default function CodePanel({ gridArea, program, running, onLoadSource, ri
       )}
       <ol className="code-list">
         {rows.map((r, k) => {
-          if (r.kind === 'blank') return <li key={k} className="code-line code-line--blank" aria-hidden="true" />
+          if (r.kind === 'blank') return (
+            <li key={k} className="code-line code-line--blank" aria-hidden="true"><span className="code-gutter num">{r.ln}</span></li>
+          )
           if (r.kind === 'note') return (
-            <li key={k} className="code-line code-line--note"><span className="code-gutter" /><span className="code-cmt" title={r.comment}>; {r.comment}</span></li>
+            <li key={k} className="code-line code-line--note"><span className="code-gutter num">{r.ln}</span><span className="code-cmt" title={r.comment}># {r.comment}</span></li>
           )
           if (r.kind === 'label') return (
-            <li key={k} className="code-line code-line--label"><span className="code-gutter" /><code className="code-label">{r.text}</code></li>
+            <li key={k} className="code-line code-line--label"><span className="code-gutter num">{r.ln}</span><code className="code-label">{r.text}</code></li>
           )
           const on = r.idx === rip
           return (
             <li key={k} ref={on ? cur : undefined} className="code-line" data-current={on} aria-current={on ? 'step' : undefined}>
-              <span className="code-gutter num">{on ? "▶" : ""}{r.idx >= 0 ? r.idx : ""}</span>
+              <span className="code-gutter num">{on ? '▶' : ''}{r.ln}</span>
               <code className="code-text">{r.text}</code>
-              {r.comment && <span className="code-cmt" title={r.comment}>; {r.comment}</span>}
+              {r.comment && <span className="code-cmt" title={r.comment}># {r.comment}</span>}
             </li>
           )
         })}
       </ol>
       <div className="code-now" aria-live="polite">
-        <div className="code-now__t">Dòng đang chạy</div>
+        <div className="code-now__t">Dòng đang chạy{!halted && curRow ? ` · Dòng ${curRow.ln} · lệnh #${curRow.idx}` : ''}</div>
         {halted || !curRow ? (
           <div className="code-now__cmt">Đã dừng</div>
         ) : (

@@ -11,3 +11,4 @@ export function createEngine(): CpuEngine {
 
 export * from './types.ts';
 export { computeDiff, emptyDiff, isEmptyDiff } from './diff.ts';
+export { splitComment } from './asm.ts';

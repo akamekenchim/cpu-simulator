@@ -1,5 +1,6 @@
 // Parser assembly cú pháp Intel -> Inst[] (mô phỏng struct Inst trong include/inst.h).
-// Hỗ trợ: label `loop:`, comment `;`, không phân biệt hoa thường.
+// Cú pháp theo GNU as (gcc) `.intel_syntax noprefix`: comment bằng `#`, label `loop:`,
+// không phân biệt hoa thường. Directive .intel_syntax/.text/.globl được bỏ qua.
 // Hai lượt: (1) tách lệnh + thu label, (2) parse toán hạng và resolve label -> chỉ số lệnh.
 
 import type { ParseError } from './types.ts';
@@ -225,6 +226,42 @@ function fmtOperand(o: Operand): string {
   return v >= -9n && v <= 9n ? v.toString() : v < 0n ? `-0x${(-v).toString(16).toUpperCase()}` : `0x${v.toString(16).toUpperCase()}`;
 }
 
+/**
+ * Tách phần code và chú thích `#` của một dòng (GNU as).
+ * `comment` là phần sau `#` đầu tiên (không gồm `#`, đã trim); null nếu không có `#`.
+ * `code` giữ nguyên (không trim) để UI có thể giữ thụt lề; parser tự trim.
+ * Không có string literal trong tập lệnh hỗ trợ nên `#` đầu tiên luôn mở comment.
+ */
+export function splitComment(line: string): { code: string; comment: string | null } {
+  const i = line.indexOf('#');
+  if (i < 0) return { code: line, comment: null };
+  return { code: line.slice(0, i), comment: line.slice(i + 1).trim() };
+}
+
+export const SEMICOLON_MSG =
+  "Dùng # để viết chú thích (GNU as). Trong GAS, ';' dùng để ngăn cách lệnh, công cụ này chưa hỗ trợ";
+
+// Directive được bỏ qua để dán code gcc vào được. Giá trị: tham số bắt buộc (null = tuỳ ý).
+const IGNORED_DIRECTIVES: Record<string, string | null> = {
+  '.intel_syntax': 'noprefix',
+  '.text': null,
+  '.globl': null,
+  '.global': null,
+};
+
+/** Trả về null nếu directive hợp lệ (bỏ qua), hoặc thông báo lỗi. s đã lowercase + trim. */
+function checkDirective(s: string): string | null {
+  const sp = s.search(/\s/);
+  const name = sp < 0 ? s : s.slice(0, sp);
+  const arg = sp < 0 ? '' : s.slice(sp + 1).trim();
+  if (!(name in IGNORED_DIRECTIVES)) {
+    return `Directive '${name}' chưa được hỗ trợ (chỉ bỏ qua .intel_syntax noprefix, .text, .globl)`;
+  }
+  const need = IGNORED_DIRECTIVES[name];
+  if (need !== null && arg !== need) return `Chỉ hỗ trợ '${name} ${need}'`;
+  return null;
+}
+
 export function parseAsm(source: string): ParseResult {
   const errors: ParseError[] = [];
   const labels: Record<string, number> = {};
@@ -233,7 +270,10 @@ export function parseAsm(source: string): ParseResult {
   // ---- lượt 1: label + tách mnemonic ----
   source.split(/\r?\n/).forEach((rawLine, i) => {
     const lineNo = i + 1;
-    let s = rawLine.replace(/;.*$/, '').trim().toLowerCase();
+    const code = splitComment(rawLine).code;
+    // `;` trong comment thì không sao; trong phần code là dấu ngăn lệnh của GAS -> báo lỗi.
+    if (code.includes(';')) { errors.push({ line: lineNo, message: SEMICOLON_MSG }); return; }
+    let s = code.trim().toLowerCase();
     let lm: RegExpMatchArray | null;
     while ((lm = s.match(LABEL_RE))) {
       const name = lm[1];
@@ -243,6 +283,11 @@ export function parseAsm(source: string): ParseResult {
       s = s.slice(lm[0].length).trim();
     }
     if (s === '') return;
+    if (s.startsWith('.')) {  // directive: không phải lệnh, không vào `lines`
+      const err = checkDirective(s);
+      if (err) errors.push({ line: lineNo, message: err });
+      return;
+    }
     const sp = s.search(/\s/);
     const mnem = sp < 0 ? s : s.slice(0, sp);
     const rest = sp < 0 ? '' : s.slice(sp + 1).trim();

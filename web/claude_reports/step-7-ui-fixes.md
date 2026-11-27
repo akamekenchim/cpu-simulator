@@ -18,6 +18,12 @@ Kiểm thử bằng Chrome headless (DevTools Protocol, script `cdp.mjs` trong t
 - Ngăn xếp có dữ liệu làm phình hàng dưới, ép bảng Thanh ghi lại → dùng `contain: size`.
 - Bảng Thanh ghi rơi về 1 cột ở 1366 máy chiếu / chế độ Dec → quyết định số cột chỉ dựa vào bề rộng.
 
+## Bổ sung theo yêu cầu người dùng (vòng sau)
+- **Comment `#` (GNU as)**: người dùng biên dịch bằng gcc với `.intel_syntax noprefix`, nên comment dùng `#` (xem `practice_asm/hello.asm`). Trong GAS, `;` là dấu ngăn cách lệnh nên parser báo lỗi kèm gợi ý dùng `#`. Các directive `.intel_syntax noprefix`, `.text`, `.globl` được bỏ qua để học sinh dán thẳng code gcc vào. Các demo đã đổi sang `#`. Helper dùng chung: `splitComment()` trong `engine/asm.ts` (coder_hard).
+- **Đánh số mọi dòng source** (cả nhãn, comment, dòng trống ở giữa; bỏ dòng trống cuối file). Ô rip ghi "lệnh #2 · dòng 5", và hộp "Dòng đang chạy" ghi "Dòng 5 · lệnh #2" để không nhầm chỉ số lệnh với số dòng (coder_main).
+- Cỡ chữ bảng Thanh ghi tính theo giá trị dài nhất đang hiển thị, nên chế độ "Có dấu" không còn bị co nhỏ.
+- Duyệt lại toàn bộ bằng `temp/review.mjs` và `temp/src-test.mjs` (Chrome headless): đạt hết. Self-test engine: 42 PASS.
+
 ## Cách chạy / kiểm tra
 `cd web/ui && npm run dev` → `http://localhost:5173`. Bật máy chiếu bằng nút tròn ở góc phải header.
 

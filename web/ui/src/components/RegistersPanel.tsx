@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Panel from './Panel'
-import type { CpuState, StateDiff } from '../engine/types'
+import type { CpuState, StateDiff, ProgramInfo } from '../engine/types'
 import { REG_NAMES } from '../engine/types'
 import { hex, hexW, regName, toSignedDec, toUnsignedDec } from '../utils/format'
 import type { RegWidth } from '../utils/format'
@@ -31,7 +31,7 @@ function HexValue({ v, plain }: { v: bigint; plain?: boolean }) {
   return <>{groups}</>
 }
 
-export default function RegistersPanel({ state, diff, gridArea }: { state: CpuState; diff: StateDiff; gridArea?: string }) {
+export default function RegistersPanel({ state, diff, gridArea, program }: { state: CpuState; diff: StateDiff; gridArea?: string; program?: ProgramInfo }) {
   const [mode, setMode] = useState<Mode>('hex')
   const [bits, setBits] = useState<RegWidth>(64)
   const modes: [Mode, string, string][] = [
@@ -51,10 +51,20 @@ export default function RegistersPanel({ state, diff, gridArea }: { state: CpuSt
       const base = name ? parseFloat(getComputedStyle(name).fontSize) : 16
       const cols = el.querySelector('.regs-cols') as HTMLElement | null
       const gap = cols ? parseFloat(getComputedStyle(cols).columnGap) || 16 : 16
-      const cw = 0.64
+      const cw = mode === 'hex' ? 0.64 : 0.6
       const col = (w - gap) / 2
       const avail = col - 8 - 2 - 4 - 10 - base * 0.85 * 2
-      const chars = bits === 64 ? (mode === 'hex' ? 19 : 20) : mode === 'hex' ? bits / 4 : 6
+      let chars = 1
+      for (const n of [...COL1, ...COL2]) {
+        const v = state.reg[REG_NAMES.indexOf(n as (typeof REG_NAMES)[number])]
+        let len: number
+        if (mode === 'hex') len = 19
+        else {
+          len = (mode === 'signed' ? toSignedDec(v, 64) : toUnsignedDec(v, 64)).length
+          if (mode === 'signed' && (v >> 32n) === 0n && ((v >> 31n) & 1n) === 1n) len += `eax = ${toSignedDec(v, 32)}`.length * 0.8 + 1
+        }
+        chars = Math.max(chars, len)
+      }
       const isWide = w >= 300
       setWide(isWide)
       if (!isWide || bits !== 64) { setFit(null); return }
@@ -67,7 +77,7 @@ export default function RegistersPanel({ state, diff, gridArea }: { state: CpuSt
     ro.observe(el)
     measure()
     return () => ro.disconnect()
-  }, [bits, mode])
+  }, [bits, mode, state.reg])
   const toolbar = (
     <div className="regs-tools">
       <div className="seg" role="group" aria-label="Độ rộng thanh ghi" title={WIDTH_TIP}>
@@ -107,10 +117,10 @@ export default function RegistersPanel({ state, diff, gridArea }: { state: CpuSt
     <Panel gridArea={gridArea} title="Thanh ghi (Registers)">
       {toolbar}
       <div className="regs-wrap" ref={wrapRef} data-wide={wide} style={fit ? ({ '--regs-fs': `${fit.fs}px` } as React.CSSProperties) : undefined}>
-        <div className="regs-rip" title="rip = thanh ghi con trỏ lệnh: số thứ tự lệnh sắp chạy"
+        <div className="regs-rip" title="rip là chỉ số lệnh (lệnh thứ mấy), còn số dòng là vị trí trong mã nguồn"
           key={`rip${state.rip}`} data-changed={diff.rip}>
           <span className="regs-name">rip</span>
-          <span className="regs-rip__v num">lệnh #{state.rip}</span>
+          <span className="regs-rip__v num">lệnh #{state.rip}{program?.srcLine?.[state.rip] != null ? ` · dòng ${program.srcLine[state.rip]}` : ''}</span>
           <span className="regs-hint">lệnh kế tiếp</span>
         </div>
         <div className="regs-cols">

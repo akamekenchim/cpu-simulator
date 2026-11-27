@@ -22,7 +22,7 @@ export default function App() {
           <ControlBar cpu={cpu} />
         </Panel>
         <CodePanel gridArea="asm" program={program} running={cpu.running} onLoadSource={cpu.loadSource} rip={state.rip} halted={state.halted} fault={state.fault} />
-        <RegistersPanel gridArea="regs" state={state} diff={diff} />
+        <RegistersPanel gridArea="regs" state={state} diff={diff} program={program} />
         <FlagsPanel gridArea="flags" flags={state.flags} diff={diff} />
         <MemoryPanel gridArea="memory" mem={state.mem} diff={diff} rsp={rsp} rbp={rbp} focusAddr={cpu.lastMemWrite} />
         <StackPanel gridArea="stack" mem={state.mem} rsp={rsp} rbp={rbp} diff={diff} />
