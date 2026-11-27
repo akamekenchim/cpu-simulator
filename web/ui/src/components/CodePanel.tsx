@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import Panel from './Panel'
-import { splitComment } from '../engine'
+import { splitComment } from '../utils/asmText'
 import type { FaultName, ParseError, ProgramInfo } from '../engine/types'
 import './CodePanel.css'
 

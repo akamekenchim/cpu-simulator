@@ -8,9 +8,10 @@ import StackPanel from './components/StackPanel'
 import ControlBar from './components/ControlBar'
 import { useCpu } from './hooks/useCpu'
 import { REG_INDEX } from './engine/types'
+import type { CpuEngine } from './engine/types'
 
-export default function App() {
-  const cpu = useCpu()
+export default function App({ engine }: { engine: CpuEngine }) {
+  const cpu = useCpu(engine)
   const { state, diff, program } = cpu
   const rsp = Number(state.reg[REG_INDEX.rsp])
   const rbp = Number(state.reg[REG_INDEX.rbp])

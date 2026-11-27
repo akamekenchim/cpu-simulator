@@ -18,9 +18,26 @@ import './styles/tokens.css'
 import './styles/base.css'
 import './styles/layout.css'
 import App from './App.tsx'
+import { createEngine } from './engine/index.ts'
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
+const root = createRoot(document.getElementById('root')!)
+
+// The C core must be instantiated (fetch + compile sim.wasm) before the first render, because
+// useCpu loads the first program synchronously. If that fails, show a message instead of a blank page.
+createEngine().then(
+  (engine) => root.render(
+    <StrictMode>
+      <App engine={engine} />
+    </StrictMode>,
+  ),
+  (err: unknown) => {
+    console.error(err)
+    root.render(
+      <div role="alert" style={{ padding: '2rem', fontSize: '1.25rem', lineHeight: 1.5 }}>
+        <h1 style={{ fontSize: '1.5rem' }}>Không tải được lõi mô phỏng CPU (WebAssembly)</h1>
+        <p>Hãy tải lại trang. Nếu vẫn lỗi, hãy dùng trình duyệt mới hơn (Chrome, Edge, Firefox).</p>
+        <pre style={{ whiteSpace: 'pre-wrap', opacity: 0.7 }}>{String(err)}</pre>
+      </div>,
+    )
+  },
 )

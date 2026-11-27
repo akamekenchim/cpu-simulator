@@ -1,20 +1,20 @@
-// Hook quản lý CPU cho UI. Không biết engine là mock hay WASM: chỉ dùng interface CpuEngine.
+// CPU hook for the UI. Only talks to the CpuEngine interface (WASM-backed in production).
 //
-// Luồng: action (step/run tick) -> engine mutate -> engine.getState() (snapshot bất biến)
-//        -> computeDiff(stateTrước, stateSau) -> setState + setDiff -> component render.
+// Flow: action (step/run tick) -> engine mutates -> engine.getState() (immutable snapshot)
+//       -> computeDiff(prevState, nextState) -> setState + setDiff -> components render.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  createEngine, computeDiff, emptyDiff,
+  computeDiff, emptyDiff,
   type CpuEngine, type CpuState, type MemAccess, type ParseError, type ProgramInfo, type ProgramSummary, type StateDiff,
 } from '../engine/index.ts';
 import { mergeDiff } from '../engine/diff.ts';
 
 export const DEFAULT_SPEED_MS = 400;
-/** Giới hạn mặc định cho một lần Run (vòng vô hạn -> STEP_LIMIT). Bài có thể đặt
- *  ProgramInfo.stepLimit nhỏ hơn để học sinh thấy STEP_LIMIT nhanh khi Run có hoạt ảnh. */
+/** Default budget of one Run (infinite loop -> STEP_LIMIT). A program can set a smaller
+ *  ProgramInfo.stepLimit so students hit STEP_LIMIT quickly during an animated Run. */
 export const RUN_STEP_LIMIT = 10_000;
-/** Khoảng cách tick tối thiểu; speedMs nhỏ hơn thì chạy nhiều lệnh mỗi tick thay vì setInterval dày. */
+/** Minimum tick interval; a smaller speedMs runs several instructions per tick instead of a denser setInterval. */
 const MIN_TICK_MS = 16;
 
 export interface UseCpu {
@@ -31,15 +31,16 @@ export interface UseCpu {
   run(): void;
   pause(): void;
   reset(): void;
-  /** "Chạy tới cuối": dừng timer, chạy đồng bộ (không hoạt ảnh) tới halted/fault/hết stepLimit. */
+  /** "Run to end": stops the timer, runs synchronously (no animation) until halted/fault/stepLimit. */
   runToEnd(): void;
-  /** Giới hạn bước hiệu lực của bài hiện tại = program.stepLimit ?? RUN_STEP_LIMIT. */
+  /** Effective step budget of the current program = program.stepLimit ?? RUN_STEP_LIMIT. */
   stepLimit: number;
   lastMemWrite?: number;
-  /** Truy cập bộ nhớ của lệnh CUỐI trong lần cập nhật gần nhất (= state.access). Rỗng sau reset/load. */
+  /** Memory accesses of the LAST instruction of the latest update (= state.access). Empty after reset/load. */
   access: MemAccess;
-  /** Địa chỉ đầu của truy cập gần nhất (ưu tiên write, rồi read; lệnh cuối không đụng bộ nhớ
-   *  thì lấy byte đổi thấp nhất trong diff; không có gì thì giữ giá trị cũ). Để Memory view tự nhảy. */
+  /** Start address of the latest access (write first, then read; if the last instruction did not
+   *  touch memory, the lowest changed byte of the diff; otherwise keep the old value). Lets the
+   *  Memory view auto-scroll. */
   lastMemAccess?: number;
 }
 
@@ -52,9 +53,11 @@ function initCore(engine: CpuEngine, initialId?: number): Core {
   return { engine, programs, program, state: engine.getState() };
 }
 
-export function useCpu(engineArg?: CpuEngine, initialProgramId?: number): UseCpu {
-  // Lazy init: engine + chương trình đầu tiên chỉ tạo 1 lần cho mỗi instance component.
-  const [core] = useState<Core>(() => initCore(engineArg ?? createEngine(), initialProgramId));
+/** `engine` is captured on first render; passing a different engine later is ignored
+ *  (remount the component with a new `key` to switch engines). */
+export function useCpu(engineArg: CpuEngine, initialProgramId?: number): UseCpu {
+  // Lazy init: the first program is loaded once per component instance.
+  const [core] = useState<Core>(() => initCore(engineArg, initialProgramId));
   const engine = core.engine;
 
   const [programs] = useState(core.programs);
@@ -68,22 +71,22 @@ export function useCpu(engineArg?: CpuEngine, initialProgramId?: number): UseCpu
 
   const stepLimit = program.stepLimit ?? RUN_STEP_LIMIT;
 
-  // State mới nhất cho callback của timer (tránh stale closure).
+  // Latest state for timer callbacks (avoids stale closures).
   const stateRef = useRef(state);
-  const runCountRef = useRef(0);   // số lệnh đã chạy trong lần Run hiện tại
-  // Bản sync của `running`: setRunning(false) chỉ có hiệu lực sau render, nên một tick
-  // interval có thể lọt vào giữa (vd ngay sau runToEnd). Tick kiểm tra ref này trước khi chạy.
+  const runCountRef = useRef(0);   // instructions executed in the current Run
+  // Synchronous copy of `running`: setRunning(false) only takes effect after render, so an
+  // interval tick can slip in between (e.g. right after runToEnd). Ticks check this ref first.
   const runningRef = useRef(false);
   const setRun = useCallback((v: boolean) => { runningRef.current = v; setRunning(v); }, []);
 
-  /** Đọc state từ engine, tính diff so với state trước, đẩy vào React. */
+  /** Pushes a new engine state and its diff against the previous state into React. */
   const commit = useCallback((d: StateDiff, next: CpuState) => {
     stateRef.current = next;
     setState(next);
     setDiff(d);
     let lo: number | undefined;
     if (d.mem.size > 0) {
-      // Không dùng Math.min(...set): diff gộp (runToEnd) có thể rất lớn -> tràn stack khi spread.
+      // No Math.min(...set): a merged diff (runToEnd) can be huge -> spreading overflows the stack.
       lo = Infinity;
       for (const a of d.mem) if (a < lo) lo = a;
       setLastMemWrite(lo);
@@ -119,16 +122,16 @@ export function useCpu(engineArg?: CpuEngine, initialProgramId?: number): UseCpu
 
   const runToEnd = useCallback(() => {
     if (stateRef.current.halted) return;
-    // Đang Run hoạt ảnh -> chỉ chạy phần còn lại của ngân sách; chưa Run -> cả stepLimit.
+    // During an animated Run only the rest of its budget is used; otherwise the whole stepLimit.
     const budget = runningRef.current ? Math.max(0, stepLimit - runCountRef.current) : stepLimit;
     setRun(false);
     const prev = stateRef.current;
-    // engine.run(n) = api_run(n): một lời gọi duy nhất -> WASM chạy hết vòng trong C, không
-    // qua JS từng lệnh. Hết n bước mà chưa halted -> fault STEP_LIMIT (giống Run hoạt ảnh).
+    // engine.run(n) = api_run(n): a single call, the whole loop runs inside C instead of one JS
+    // round-trip per instruction. n steps without halting -> STEP_LIMIT (same as animated Run).
     engine.run(budget);
     const next = engine.getState();
     runCountRef.current += next.steps - prev.steps;
-    // Diff gộp = so state đầu với state cuối: UI tô mọi giá trị khác so với trước khi bấm.
+    // Merged diff = first vs last state: the UI highlights everything that differs from before the click.
     commit(computeDiff(prev, next), next);
   }, [engine, commit, setRun, stepLimit]);
 
@@ -145,9 +148,8 @@ export function useCpu(engineArg?: CpuEngine, initialProgramId?: number): UseCpu
   }, [engine, resync, setRun]);
 
   const loadSource = useCallback((src: string): ParseError[] => {
-    if (!engine.loadSource) return [{ line: 1, message: 'Engine hiện tại chưa hỗ trợ nạp source' }];
     const r = engine.loadSource(src);
-    if (!r.ok) return r.errors;   // chương trình + state cũ giữ nguyên
+    if (!r.ok) return r.errors;   // previous program + state are untouched
     setRun(false);
     setProgram(r.program);
     resync();
@@ -158,21 +160,21 @@ export function useCpu(engineArg?: CpuEngine, initialProgramId?: number): UseCpu
     setSpeedMs(Math.max(1, Math.round(ms)));
   }, []);
 
-  // Timer Run. Cleanup khi pause/đổi speed/unmount -> không leak interval (kể cả StrictMode
-  // mount-unmount-mount: effect cũ bị cleanup trước khi effect mới tạo interval).
+  // Run timer. Cleaned up on pause/speed change/unmount -> no leaked interval (also under StrictMode
+  // mount-unmount-mount: the old effect is cleaned up before the new one creates its interval).
   useEffect(() => {
     if (!running) return;
     const tickMs = Math.max(speedMs, MIN_TICK_MS);
-    const perTick = Math.max(1, Math.round(MIN_TICK_MS / speedMs)); // speed nhanh -> gộp lệnh
+    const perTick = Math.max(1, Math.round(MIN_TICK_MS / speedMs)); // fast speed -> batch instructions
 
     const id = window.setInterval(() => {
-      if (!runningRef.current) return;   // đã pause/runToEnd nhưng effect chưa kịp cleanup
+      if (!runningRef.current) return;   // paused/runToEnd but the effect is not cleaned up yet
       let d = emptyDiff();
       let prev = stateRef.current;
       let stop = false;
       for (let i = 0; i < perTick; i++) {
         if (runCountRef.current >= stepLimit) {
-          // run(0) = api_run(0): không chạy lệnh nào, chỉ đặt fault STEP_LIMIT nếu chưa halted.
+          // run(0) = api_run(0): executes nothing, only sets STEP_LIMIT if not halted.
           engine.run(0);
           stop = true;
           break;

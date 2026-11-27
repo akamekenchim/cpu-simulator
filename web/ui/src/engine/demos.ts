@@ -1,5 +1,6 @@
-// Chương trình demo dạng source text. id 0..4 khớp build_demo() trong web/api.c,
-// id 5 (stack frame) chỉ có ở mock vì C chưa có push/pop/call.
+// Demo programs as plain source text. WasmCpu.load(id) feeds `source` to the C assembler
+// (api_load_source in web/api.c), exactly like a program the student types in.
+// Demo 5 builds the stack frame by hand because the C core has no push/pop/call yet.
 
 export interface DemoProgram {
   id: number;

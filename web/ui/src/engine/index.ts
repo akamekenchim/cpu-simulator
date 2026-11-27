@@ -1,14 +1,16 @@
-// Điểm DUY NHẤT chọn engine. Khi có WASM: viết WasmCpu implements CpuEngine
-// (map 1-1 sang api_load_demo/api_step/api_run/api_reg_lo/hi/api_flags/...) và đổi ở đây.
+// The ONLY place that picks the engine implementation: the C core compiled to WASM.
 
 import { DEMOS } from './demos.ts';
-import { MockCpu } from './mockCpu.ts';
+import { WasmCpu } from './wasmCpu.ts';
+import createSim from './wasm/sim.js';
 import type { CpuEngine } from './types.ts';
 
-export function createEngine(): CpuEngine {
-  return new MockCpu(DEMOS);
+/** Each call instantiates a fresh WASM module (C state is static per instance), so engines
+ *  never share registers or memory. Rejects if the wasm file cannot be fetched/compiled. */
+export async function createEngine(): Promise<CpuEngine> {
+  const mod = await createSim();
+  return new WasmCpu(mod, DEMOS);
 }
 
 export * from './types.ts';
 export { computeDiff, emptyDiff, isEmptyDiff } from './diff.ts';
-export { splitComment } from './asm.ts';
