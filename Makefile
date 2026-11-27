@@ -4,7 +4,7 @@
 #       mingw32-make test     -> build + chạy mọi test
 #       mingw32-make test_s1  -> build + chạy riêng tests/test_s1.c
 #       mingw32-make test_api -> test web/api.c bằng gcc (không cần emcc)
-#       mingw32-make web      -> build web/sim.js + sim.wasm (cần chạy emsdk_env.ps1 trước)
+#       mingw32-make web      -> build web/ui/src/engine/wasm/sim.js + sim.wasm (cần chạy emsdk_env.ps1 trước)
 #       mingw32-make clean    -> xoá build/
 # LƯU Ý: các dòng lệnh dưới target phải thụt bằng TAB, không phải dấu cách.
 
@@ -40,11 +40,11 @@ APP_OBJ  := $(patsubst app/%.c,build/obj/app/%.o,$(APP_SRC))
 
 # ---- Web (emcc biên dịch lại lõi từ nguồn, không dùng .o của gcc) ----
 WEB_SRC  := $(SRC) web/api.c
-WEB_HDR  := $(wildcard include/*.h) tests/helpers.h
-WEB_OUT  := web/sim.js
-EMFLAGS  := -Iinclude -Itests -O1 \
-            -sEXPORTED_RUNTIME_METHODS=cwrap \
-            -sMODULARIZE -sEXPORT_NAME=createSim
+WEB_HDR  := $(wildcard include/*.h)
+WEB_OUT  := web/ui/src/engine/wasm/sim.js
+EMFLAGS  := -Iinclude -O2 -sMODULARIZE -sEXPORT_ES6 -sEXPORT_NAME=createSim \
+            -sENVIRONMENT=web,node \
+            -sEXPORTED_RUNTIME_METHODS=cwrap,UTF8ToString,HEAPU8
 
 # web, test_api không phải tên file -> phải PHONY (thư mục web/ có sẵn nên make tưởng "up to date")
 .PHONY: all test clean run web test_api $(TEST_NAME)
@@ -89,7 +89,7 @@ test: $(TEST_EXE)
 # ---- api.c bản native: kiểm tra bằng gcc trước khi lên wasm ----
 build/obj/web/%.o: web/%.c
 	@$(call MKDIR,$(@D))
-	$(CC) $(CFLAGS) -Itests -c $< -o $@
+	$(CC) $(CFLAGS) -c $< -o $@
 
 build/test_api.exe: build/obj/web/api.o build/obj/web/test_api_native.o $(OBJ)
 	@$(call MKDIR,$(@D))
@@ -102,6 +102,7 @@ test_api: build/test_api.exe
 web: $(WEB_OUT)
 
 $(WEB_OUT): $(WEB_SRC) $(WEB_HDR)
+	@$(call MKDIR,$(@D))
 	emcc $(WEB_SRC) $(EMFLAGS) -o $@
 
 # mingw32-make test_s1 -> build và chạy riêng một test
