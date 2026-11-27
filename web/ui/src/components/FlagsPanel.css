@@ -1,0 +1,8 @@
+.flags-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5em, 1fr)); gap: var(--sp-3); }
+.flag { display: flex; flex-direction: column; align-items: center; gap: var(--sp-1); padding: var(--sp-3); border-radius: var(--r-md); border: 2px solid var(--c-off); background: var(--c-off); color: var(--c-text-muted); text-align: center; transition: background var(--t-fast), box-shadow var(--t-fast), border-color var(--t-fast); }
+.flag[data-on="true"] { background: var(--c-accent-soft); border-color: var(--c-accent); color: var(--c-text); box-shadow: var(--sh-glow); }
+.flag[data-changed="true"] { border-color: var(--c-changed); animation: flash-changed 900ms var(--ease); }
+.flag__name { font-family: var(--font-mono); font-weight: 800; font-size: var(--fs-lg); }
+.flag__bit { font-size: var(--fs-2xl); font-weight: 800; line-height: 1; text-align: center; }
+.flag[data-on="true"] .flag__bit { color: var(--c-accent); }
+.flag__label { font-size: var(--fs-xs); }

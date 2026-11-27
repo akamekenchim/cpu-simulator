@@ -53,3 +53,5 @@
 .btn:hover:not(:disabled) { box-shadow: var(--sh-glow); transform: translateY(-1px); }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .placeholder { color: var(--c-text-muted); opacity: 0.6; font-style: italic; }
+.controls__desc{margin-top:var(--sp-2);color:var(--c-text-muted);font-size:var(--fs-sm)}
+.controls__pick{font-weight:700}

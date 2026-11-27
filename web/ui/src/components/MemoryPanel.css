@@ -1,0 +1,13 @@
+.mem-ctl { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; justify-content: flex-end; }
+.mem-addr { font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--c-text-muted); display: inline-flex; align-items: center; gap: 2px; }
+.mem-addr .field { width: 5.5em; }
+.mem-dump { font-size: var(--fs-sm); text-align: left; }
+.mem-row { display: flex; gap: var(--sp-3); align-items: baseline; padding: 1px 0; }
+.mem-a { color: var(--c-line-gold); }
+.mem-bytes { display: flex; gap: 0.5ch; }
+.mem-b { padding: 0 2px; border-radius: 3px; transition: background var(--t-fast); }
+.mem-b:hover { background: var(--c-surface-2); }
+.mem-gap { margin-left: 1ch; }
+.mem-b[data-changed="true"] { background: rgba(255,181,71,.25); color: var(--c-changed); animation: flash-changed 900ms var(--ease); }
+.mem-b--rsp { text-decoration: underline; text-decoration-color: var(--c-accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.mem-ascii { color: var(--c-text-muted); letter-spacing: 0.05em; white-space: pre; }

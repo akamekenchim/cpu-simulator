@@ -1,0 +1,65 @@
+import { useEffect, useState } from 'react'
+import Panel from './Panel'
+import type { StateDiff } from '../engine/types'
+import { byteHex, hex } from '../utils/format'
+import './MemoryPanel.css'
+
+const WIN = 256
+const SIZE = 65536
+interface Props { gridArea?: string; mem: Uint8Array; diff: StateDiff; rsp: number; rbp: number; focusAddr?: number | null }
+
+const clampBase = (a: number) => Math.max(0, Math.min(SIZE - WIN, Math.floor(a / 16) * 16))
+
+export default function MemoryPanel({ gridArea, mem, diff, rsp, focusAddr }: Props) {
+  const [base, setBase] = useState(0x1000)
+  const [text, setText] = useState('1000')
+  const go = (a: number) => { const b = clampBase(a); setBase(b); setText(hex(b)) }
+  useEffect(() => {
+    if (focusAddr != null && (focusAddr < base || focusAddr >= base + WIN)) go(focusAddr - 32)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusAddr])
+
+  const submit = () => { const n = parseInt(text.replace(/^0x/i, ''), 16); if (!Number.isNaN(n)) go(n) }
+  const actions = (
+    <div className="mem-ctl">
+      <button className="chip" onClick={() => go(base - WIN)} aria-label="Lùi 256 byte" title="Lùi 256 byte">◀</button>
+      <label className="mem-addr" title="Nhập địa chỉ hex rồi Enter">0x
+        <input className="field" value={text} size={5} aria-label="Địa chỉ bắt đầu (hex)"
+          onChange={(e) => setText(e.target.value)} onBlur={submit}
+          onKeyDown={(e) => e.key === 'Enter' && submit()} />
+      </label>
+      <button className="chip" onClick={() => go(base + WIN)} aria-label="Tiến 256 byte" title="Tiến 256 byte">▶</button>
+      <button className="chip" onClick={() => go(0)}>0x0000</button>
+      <button className="chip" onClick={() => go(0x1000)}>0x1000</button>
+      <button className="chip" onClick={() => go(rsp - 64)} title="Nhảy tới vùng quanh rsp">Stack (rsp)</button>
+    </div>
+  )
+  const rows = []
+  for (let r = 0; r < 16; r++) {
+    const a0 = base + r * 16
+    const cells = []
+    let ascii = ''
+    for (let c = 0; c < 16; c++) {
+      const a = a0 + c
+      const b = mem[a] ?? 0
+      ascii += b >= 32 && b < 127 ? String.fromCharCode(b) : '·'
+      const ch = diff.mem.has(a)
+      cells.push(
+        <span key={`${c}:${b}`} className={`mem-b${b === 0 ? ' dim' : ''}${a === rsp ? ' mem-b--rsp' : ''}${c === 8 ? ' mem-gap' : ''}`}
+          data-changed={ch} title={`0x${hex(a, 4)} = ${b} (${byteHex(b)})${a === rsp ? ' ← rsp' : ''}`}>{byteHex(b)}</span>,
+      )
+    }
+    rows.push(
+      <div key={a0} className="mem-row">
+        <span className="mem-a">0x{hex(a0, 4)}</span>
+        <span className="mem-bytes">{cells}</span>
+        <span className="mem-ascii">{ascii}</span>
+      </div>,
+    )
+  }
+  return (
+    <Panel gridArea={gridArea} title="Bộ nhớ (Memory)" subtitle={`0x${hex(base, 4)} – 0x${hex(base + WIN - 1, 4)}`} actions={actions}>
+      <div className="mem-dump num">{rows}</div>
+    </Panel>
+  )
+}

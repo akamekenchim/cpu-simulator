@@ -21,3 +21,19 @@ code, pre, .mono { font-family: var(--font-mono); }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb { background: var(--c-off); border-radius: var(--r-pill); }
 ::-webkit-scrollbar-thumb:hover { background: var(--c-accent); }
+
+/* Dùng chung cho các panel hiển thị trạng thái */
+@keyframes flash-changed {
+  0% { background-color: var(--c-changed); color: #1a0f00; }
+  100% { background-color: transparent; }
+}
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+.dim { opacity: 0.35; }
+.seg { display: inline-flex; border: 1px solid var(--c-frame); border-radius: var(--r-pill); overflow: hidden; }
+.seg button { background: transparent; border: 0; padding: 2px var(--sp-3); font-size: var(--fs-xs); cursor: pointer; color: var(--c-text-muted); transition: background var(--t-fast); }
+.seg button[aria-pressed="true"] { background: var(--c-accent-soft); color: var(--c-accent); font-weight: 800; }
+.seg button:hover { color: var(--c-text); }
+.field { background: var(--c-surface-2); color: var(--c-text); border: 1px solid var(--c-frame); border-radius: var(--r-sm); padding: var(--sp-1) var(--sp-2); font-family: var(--font-mono); font-size: var(--fs-sm); }
+.field:focus-visible { border-color: var(--c-accent); }
+.chip { background: transparent; border: 1px solid var(--c-line-gold); color: var(--c-line-gold); border-radius: var(--r-pill); padding: 2px var(--sp-3); font-size: var(--fs-xs); cursor: pointer; transition: background var(--t-fast); }
+.chip:hover { background: var(--c-accent-soft); }
