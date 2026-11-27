@@ -4,10 +4,27 @@
 .stack-cell { display: grid; grid-template-columns: 5.5em 5em 1fr auto; gap: var(--sp-3); align-items: center; padding: 3px var(--sp-2); border: 1px solid transparent; border-radius: var(--r-sm); font-size: var(--fs-sm); transition: background var(--t-fast); }
 .stack-cell:hover { background: var(--c-surface-2); }
 .stack-cell[data-rsp="true"] { border-color: var(--c-accent); background: var(--c-accent-soft); }
-.stack-cell[data-changed="true"] { border-color: var(--c-changed); animation: flash-changed 900ms var(--ease); }
+.stack-cell[data-changed="true"] { border-color: var(--c-changed); background: var(--c-changed-bg); animation: flash-changed 900ms var(--ease); }
+.stack-cell[data-changed="true"] .stack-val { color: var(--c-changed-fg); animation: flash-text 900ms var(--ease); }
 .stack-ptr { font-family: var(--font-mono); font-size: var(--fs-xs); }
 .stack-ptr--rsp { color: var(--c-accent); }
 .stack-ptr--rbp { color: var(--c-line-gold); }
 .stack-addr { color: var(--c-line-gold); text-align: left; }
 .stack-val { text-align: left; }
 .stack-off { font-family: var(--font-mono); color: var(--c-text-muted); font-size: var(--fs-xs); }
+/* Stack không đóng góp chiều cao hàng grid: cao theo hàng (do Cờ quyết định), nội dung cuộn trong panel. */
+.stack-panel { contain: size; }
+.stack-cell { grid-template-columns: 3.4em auto minmax(0, 1fr) auto; gap: var(--sp-2); }
+.stack-val { font-size: var(--fs-xs); white-space: nowrap; }
+.stack-addr, .stack-off { white-space: nowrap; }
+.stack-ptr { white-space: nowrap; }
+@media (max-width: 1279px) { .stack-cell { grid-template-columns: 2.8em auto minmax(0, 1fr) auto; gap: var(--sp-1); padding: 3px var(--sp-1); } .stack-val { letter-spacing: -0.03em; } }
+.stack-panel .panel__head { flex-wrap: wrap; row-gap: 0; }
+.stack-panel .panel__title, .stack-note { white-space: nowrap; }
+.stack-panel .panel__head .stack-note { font-size: var(--fs-xs); }
+@media (max-width: 1599px) { .stack-note { display: none; } }
+.stack-cell { grid-template-columns: 3em auto minmax(0, 1fr) auto; gap: 6px; }
+.stack-val { font-size: 0.8em; letter-spacing: -0.02em; overflow: hidden; }
+.stack-off { font-size: 0.75em; }
+.stack-addr { font-size: 0.85em; }
+@media (max-width: 1279px) { .stack-val { font-size: 0.7em; letter-spacing: -0.04em; } }

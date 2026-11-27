@@ -6,6 +6,8 @@ export interface DemoProgram {
   title: string;
   description: string;
   source: string;
+  /** Giới hạn bước riêng cho bài (vd vòng vô hạn: 200 để thấy STEP_LIMIT sau vài giây). */
+  stepLimit?: number;
 }
 
 export const DEMOS: DemoProgram[] = [
@@ -61,6 +63,7 @@ hlt
     id: 4,
     title: 'Vòng vô hạn (step limit)',
     description: 'Lệnh jmp nhảy về chính nó mãi mãi; Run dừng lại vì vượt giới hạn số bước (STEP_LIMIT).',
+    stepLimit: 200,
     source: `; Không bao giờ tới hlt
 start:
     jmp start

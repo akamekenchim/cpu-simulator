@@ -11,6 +11,8 @@
   --c-text: #f5f1f4;
   --c-text-muted: #a59fa8;
   --c-changed: #ffb547;
+  --c-changed-bg: rgba(255, 181, 71, 0.12); /* nền rất nhẹ khi vừa đổi */
+  --c-changed-fg: #ffd58a; /* chữ sáng, tương phản ~12:1 trên surface */
   --c-on: var(--c-accent);
   --c-off: #3a3a42;
   --c-danger: #ff6b6b;
@@ -24,7 +26,7 @@
 
   /* base ~16px ở laptop, ~20px ở >=1920px */
   --fs-base: clamp(16px, 0.5vw + 6.4px, 20px);
-  --fs-base-proj: clamp(20px, 0.625vw + 8px, 25px);
+  --fs-base-proj: clamp(18px, 0.27vw + 14.3px, min(20px, 2.6vh)); /* ~+12% ở 1366/1500, ~+22% ở 1920; không vượt theo chiều cao */
   --fs-xs: clamp(0.75rem, 0.35vw + 0.6rem, 0.95rem);
   --fs-sm: clamp(0.875rem, 0.4vw + 0.7rem, 1.1rem);
   --fs-md: clamp(1rem, 0.45vw + 0.8rem, 1.25rem);

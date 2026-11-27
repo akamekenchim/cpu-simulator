@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import Panel from './Panel'
 import type { StateDiff } from '../engine/types'
 import { hex, hex64Grouped } from '../utils/format'
@@ -6,10 +7,14 @@ import './StackPanel.css'
 interface Props { gridArea?: string; mem: Uint8Array; rsp: number; rbp: number; diff: StateDiff }
 
 export default function StackPanel({ gridArea, mem, rsp, rbp, diff }: Props) {
+  const listRef = useRef<HTMLUListElement>(null)
+  useEffect(() => {
+    listRef.current?.querySelector('[data-rsp="true"]')?.scrollIntoView({ block: 'nearest' })
+  }, [rsp, mem])
   const note = <span className="stack-note">stack lớn dần xuống ↓</span>
   if (rsp === 0) {
     return (
-      <Panel gridArea={gridArea} title="Ngăn xếp (Stack)" actions={note}>
+      <Panel gridArea={gridArea} title="Ngăn xếp (Stack)" actions={note} className="stack-panel">
         <p className="stack-empty">Chưa có stack: rsp = 0. Chọn demo 'Stack frame' để xem.</p>
       </Panel>
     )
@@ -30,8 +35,8 @@ export default function StackPanel({ gridArea, mem, rsp, rbp, diff }: Props) {
     return d === 0 ? 'rbp' : d > 0 ? `rbp+${d}` : `rbp-${-d}`
   }
   return (
-    <Panel gridArea={gridArea} title="Ngăn xếp (Stack)" actions={note}>
-      <ul className="stack-list">
+    <Panel gridArea={gridArea} title="Ngăn xếp (Stack)" actions={note} className="stack-panel">
+      <ul className="stack-list" ref={listRef}>
         {cells.map(({ a, v, ch }) => (
           <li key={`${a}:${v}`} className="stack-cell" data-changed={ch} data-rsp={a === rsp}
             title={`Ô 8 byte tại 0x${hex(a, 4)}, ${rel(a)}`}>
@@ -40,7 +45,7 @@ export default function StackPanel({ gridArea, mem, rsp, rbp, diff }: Props) {
               {a === rbp && <b className="stack-ptr stack-ptr--rbp">rbp ▶</b>}
             </span>
             <span className="stack-addr num">0x{hex(a, 4)}</span>
-            <span className="stack-val num">{hex64Grouped(v)}</span>
+            <span className="stack-val num">{hex64Grouped(v).replace(/_/g, "")}</span>
             <span className="stack-off">{rel(a)}</span>
           </li>
         ))}

@@ -1,8 +1,11 @@
-.flags-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5em, 1fr)); gap: var(--sp-3); }
-.flag { display: flex; flex-direction: column; align-items: center; gap: var(--sp-1); padding: var(--sp-3); border-radius: var(--r-md); border: 2px solid var(--c-off); background: var(--c-off); color: var(--c-text-muted); text-align: center; transition: background var(--t-fast), box-shadow var(--t-fast), border-color var(--t-fast); }
+/* 4 cờ trên 1 hàng; panel cao theo nội dung nên không cuộn */
+.flags-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-2); }
+.flag { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--sp-2) var(--sp-1); border-radius: var(--r-md); border: 2px solid var(--c-off); background: var(--c-off); color: var(--c-text-muted); text-align: center; transition: background var(--t-fast), box-shadow var(--t-fast), border-color var(--t-fast); }
 .flag[data-on="true"] { background: var(--c-accent-soft); border-color: var(--c-accent); color: var(--c-text); box-shadow: var(--sh-glow); }
 .flag[data-changed="true"] { border-color: var(--c-changed); animation: flash-changed 900ms var(--ease); }
-.flag__name { font-family: var(--font-mono); font-weight: 800; font-size: var(--fs-lg); }
-.flag__bit { font-size: var(--fs-2xl); font-weight: 800; line-height: 1; text-align: center; }
+.flag__name { font-family: var(--font-mono); font-weight: 800; font-size: var(--fs-md); }
+.flag__bit { font-size: var(--fs-xl); font-weight: 800; line-height: 1; text-align: center; }
 .flag[data-on="true"] .flag__bit { color: var(--c-accent); }
-.flag__label { font-size: var(--fs-xs); }
+.flag[data-changed="true"] .flag__bit { animation: flash-text 900ms var(--ease); }
+.flag__label { font-size: var(--fs-xs); line-height: 1.2; overflow-wrap: anywhere; }
+@media (max-width: 420px) { .flags-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

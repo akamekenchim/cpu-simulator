@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import Panel from './Panel'
 import type { StateDiff } from '../engine/types'
 import { byteHex, hex } from '../utils/format'
@@ -14,10 +14,37 @@ export default function MemoryPanel({ gridArea, mem, diff, rsp, focusAddr }: Pro
   const [base, setBase] = useState(0x1000)
   const [text, setText] = useState('1000')
   const go = (a: number) => { const b = clampBase(a); setBase(b); setText(hex(b)) }
-  useEffect(() => {
+  // Nhảy tới địa chỉ mới ghi: cập nhật ngay khi render (không dùng effect)
+  const [prevFocus, setPrevFocus] = useState(focusAddr)
+  if (focusAddr !== prevFocus) {
+    setPrevFocus(focusAddr)
     if (focusAddr != null && (focusAddr < base || focusAddr >= base + WIN)) go(focusAddr - 32)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [focusAddr])
+  }
+
+  // level 0: 16 byte/hàng + ASCII; 1: 8 byte/hàng + ASCII; 2: 8 byte/hàng, ẩn ASCII
+  const [level, setLevel] = useState(0)
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const dumpRef = useRef<HTMLDivElement>(null)
+  const need = useRef<number[]>([0, 0, 0]) // bề rộng cần của mỗi level (đo khi tràn)
+  const measure = useCallback(() => {
+    const w = wrapRef.current, d = dumpRef.current
+    if (!w || !d) return
+    setLevel((lv) => {
+      if (d.offsetWidth > w.clientWidth + 1 && lv < 2) { need.current[lv] = d.offsetWidth; return lv + 1 }
+      if (lv > 0 && need.current[lv - 1] > 0 && w.clientWidth >= need.current[lv - 1]) return lv - 1
+      return lv
+    })
+  }, [])
+  useLayoutEffect(() => {
+    measure()
+    const w = wrapRef.current
+    if (!w) return
+    const ro = new ResizeObserver(measure)
+    ro.observe(w)
+    return () => ro.disconnect()
+  }, [measure, level])
+  const perRow = level === 0 ? 16 : 8
+  const showAscii = level < 2
 
   const submit = () => { const n = parseInt(text.replace(/^0x/i, ''), 16); if (!Number.isNaN(n)) go(n) }
   const actions = (
@@ -35,17 +62,17 @@ export default function MemoryPanel({ gridArea, mem, diff, rsp, focusAddr }: Pro
     </div>
   )
   const rows = []
-  for (let r = 0; r < 16; r++) {
-    const a0 = base + r * 16
+  for (let r = 0; r < WIN / perRow; r++) {
+    const a0 = base + r * perRow
     const cells = []
     let ascii = ''
-    for (let c = 0; c < 16; c++) {
+    for (let c = 0; c < perRow; c++) {
       const a = a0 + c
       const b = mem[a] ?? 0
       ascii += b >= 32 && b < 127 ? String.fromCharCode(b) : '·'
       const ch = diff.mem.has(a)
       cells.push(
-        <span key={`${c}:${b}`} className={`mem-b${b === 0 ? ' dim' : ''}${a === rsp ? ' mem-b--rsp' : ''}${c === 8 ? ' mem-gap' : ''}`}
+        <span key={`${c}:${b}`} className={`mem-b${b === 0 ? ' dim' : ''}${a === rsp ? ' mem-b--rsp' : ''}${c === 8 && perRow === 16 ? ' mem-gap' : ''}`}
           data-changed={ch} title={`0x${hex(a, 4)} = ${b} (${byteHex(b)})${a === rsp ? ' ← rsp' : ''}`}>{byteHex(b)}</span>,
       )
     }
@@ -53,13 +80,13 @@ export default function MemoryPanel({ gridArea, mem, diff, rsp, focusAddr }: Pro
       <div key={a0} className="mem-row">
         <span className="mem-a">0x{hex(a0, 4)}</span>
         <span className="mem-bytes">{cells}</span>
-        <span className="mem-ascii">{ascii}</span>
+        {showAscii && <span className="mem-ascii">{ascii}</span>}
       </div>,
     )
   }
   return (
-    <Panel gridArea={gridArea} title="Bộ nhớ (Memory)" subtitle={`0x${hex(base, 4)} – 0x${hex(base + WIN - 1, 4)}`} actions={actions}>
-      <div className="mem-dump num">{rows}</div>
+    <Panel gridArea={gridArea} title="Bộ nhớ (Memory)" subtitle={`0x${hex(base, 4)} – 0x${hex(base + WIN - 1, 4)}`} actions={actions} className="mem-panel">
+      <div ref={wrapRef} className="mem-wrap"><div ref={dumpRef} className="mem-dump num">{rows}</div></div>
     </Panel>
   )
 }

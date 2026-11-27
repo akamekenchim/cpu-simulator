@@ -34,7 +34,13 @@ export interface CpuState {
   mem: Uint8Array;
 }
 
-export interface ProgramSummary { id: number; title: string; description?: string }
+export interface ProgramSummary {
+  id: number;
+  title: string;
+  description?: string;
+  /** Giới hạn bước cho Run (hoạt ảnh) / Chạy tới cuối của bài này. Không đặt -> RUN_STEP_LIMIT. */
+  stepLimit?: number;
+}
 
 export interface ProgramInfo {
   id: number;
@@ -42,10 +48,13 @@ export interface ProgramInfo {
   source: string;
   lines: string[];          // lines[i] = text lệnh thứ i (index = rip)
   description?: string;
-  /** srcLine[i] = dòng (1-based) trong source của lệnh i. Có khi nạp từ source. */
-  srcLine?: number[];
-  /** label -> chỉ số lệnh, để hiển thị "loop:" trong code view. */
-  labels?: Record<string, number>;
+  /** srcLine[i] = dòng (1-based) trong source của lệnh i. LUÔN có (demo lẫn loadSource):
+   *  engine WASM sau này cũng phải parse source demo bằng asm.ts để lấp trường này. */
+  srcLine: number[];
+  /** label -> chỉ số lệnh, để hiển thị "loop:" trong code view. LUÔN có (có thể rỗng). */
+  labels: Record<string, number>;
+  /** Như ProgramSummary.stepLimit. */
+  stepLimit?: number;
 }
 
 export interface ParseError { line: number; message: string }   // line: dòng 1-based trong source

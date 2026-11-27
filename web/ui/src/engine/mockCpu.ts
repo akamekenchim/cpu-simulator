@@ -47,7 +47,9 @@ export class MockCpu implements CpuEngine {
   }
 
   listPrograms(): ProgramSummary[] {
-    return this.demos.map(({ id, title, description }) => ({ id, title, description }));
+    // stepLimit chỉ thêm khi có, để object giữ gọn (không có key undefined).
+    return this.demos.map(({ id, title, description, stepLimit }) =>
+      (stepLimit === undefined ? { id, title, description } : { id, title, description, stepLimit }));
   }
 
   load(id: number): ProgramInfo {
@@ -62,6 +64,7 @@ export class MockCpu implements CpuEngine {
         info: {
           id, title: d.title, description: d.description, source: d.source,
           lines: r.program.lines, srcLine: r.program.srcLine, labels: r.program.labels,
+          ...(d.stepLimit === undefined ? {} : { stepLimit: d.stepLimit }),
         },
       };
       this.compiled.set(id, l);

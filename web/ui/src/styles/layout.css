@@ -6,21 +6,40 @@
   padding: var(--sp-4) var(--sp-5) var(--sp-5);
   max-width: 2400px; width: 100%; margin: 0 auto;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto;
   grid-template-areas:
     "controls controls controls"
     "asm regs memory"
+    "asm regs stack"
     "asm flags stack";
 }
 .app-main > * { min-width: 0; min-height: 0; }
 
+/* >=1100px: vừa 1 màn hình. Hàng: controls auto | regs+memory | regs+memory | flags+stack.
+   Regs và Memory chiếm hàng 2-3 (cao); Flags + Stack ở hàng cuối (>=190px). */
 @media (min-width: 1100px) {
   .app { height: 100vh; }
+  .app-main {
+    grid-template-columns: minmax(280px, 1.1fr) minmax(0, 1fr) minmax(0, 0.9fr);
+    /* regs = hàng 2-3 (cao), memory = hàng 2, stack = hàng 3 + flags (nhận phần còn lại) */
+    grid-template-rows: auto minmax(0, 1.5fr) minmax(0, 1fr) minmax(190px, auto);
+    grid-template-areas:
+      "controls controls controls"
+      "asm regs memory"
+      "asm regs memory"
+      "asm flags stack";
+  }
 }
 @media (min-width: 1600px) {
-  .app-main { gap: var(--sp-5); padding: var(--sp-5) var(--sp-6) var(--sp-6);
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr); }
+  .app-main { gap: var(--sp-5); padding: var(--sp-5) var(--sp-6) var(--sp-6); }
 }
+/* Viewport thấp (laptop/máy chiếu 768): gọn dọc */
+@media (min-width: 1100px) and (max-height: 820px) {
+  .app-main { gap: var(--sp-3); padding: var(--sp-3) var(--sp-4) var(--sp-3); }
+}
+
+/* Chế độ máy chiếu dùng ĐÚNG grid 1 màn hình như chế độ thường; chỉ đổi cỡ chữ/viền/tương phản (tokens.css). */
+
 @media (max-width: 1099px) {
   .app-main {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

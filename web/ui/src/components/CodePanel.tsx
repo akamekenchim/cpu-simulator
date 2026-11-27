@@ -10,6 +10,33 @@ const FAULT_MSG: Record<string, string> = {
   STEP_LIMIT: 'Quá số bước cho phép (vòng lặp vô hạn?)',
 }
 
+type Row =
+  | { kind: 'blank' }
+  | { kind: 'note'; comment: string }
+  | { kind: 'label'; text: string }
+  | { kind: 'ins'; idx: number; text: string; comment: string }
+
+function buildRows(program: ProgramInfo): Row[] {
+  const sl = program.srcLine
+  if (!sl || !program.source) return program.lines.map((text, idx) => ({ kind: 'ins', idx, text, comment: '' }))
+  const byLine = new Map<number, number>()
+  sl.forEach((ln, i) => byLine.set(ln, i))
+  const out: Row[] = []
+  program.source.split('\n').forEach((raw, n) => {
+    const line = raw.replace(/\r$/, '')
+    const semi = line.indexOf(';')
+    const code = (semi >= 0 ? line.slice(0, semi) : line).trim()
+    const comment = semi >= 0 ? line.slice(semi + 1).trim() : ''
+    const idx = byLine.get(n + 1)
+    if (idx !== undefined) out.push({ kind: 'ins', idx, text: code || program.lines[idx], comment })
+    else if (/^[\w.$@]+:$/.test(code)) out.push({ kind: 'label', text: code })
+    else if (code) out.push({ kind: 'ins', idx: -1, text: code, comment })
+    else if (comment) out.push({ kind: 'note', comment })
+    else if (out.length && out[out.length - 1].kind !== 'blank') out.push({ kind: 'blank' })
+  })
+  return out
+}
+
 interface Props { gridArea?: string; program: ProgramInfo; running: boolean; onLoadSource: (src: string) => ParseError[]; rip: number; halted: boolean; fault: FaultName; actions?: ReactNode }
 
 export default function CodePanel({ gridArea, program, running, onLoadSource, rip, halted, fault, actions }: Props) {
@@ -18,12 +45,9 @@ export default function CodePanel({ gridArea, program, running, onLoadSource, ri
   const [editing, setEditing] = useState(false)
   const [src, setSrc] = useState('')
   const [errors, setErrors] = useState<ParseError[]>([])
-  // Label -> các tên label đứng trước lệnh i.
-  const labelsAt = useMemo(() => {
-    const m = new Map<number, string[]>()
-    for (const [name, idx] of Object.entries(program.labels ?? {})) m.set(idx, [...(m.get(idx) ?? []), name])
-    return m
-  }, [program.labels])
+  const rows = useMemo<Row[]>(() => buildRows(program), [program])
+
+  const curRow = rows.find((r) => r.kind === 'ins' && r.idx === rip) as Extract<Row, { kind: 'ins' }> | undefined
 
   const startEdit = () => { setSrc(program.source); setErrors([]); setEditing(true) }
   const submit = () => {
@@ -63,19 +87,37 @@ export default function CodePanel({ gridArea, program, running, onLoadSource, ri
         <div className="code-banner code-banner--halt" role="status">HLT — đã dừng</div>
       )}
       <ol className="code-list">
-        {program.lines.map((line, i) => {
-          const on = i === rip
+        {rows.map((r, k) => {
+          if (r.kind === 'blank') return <li key={k} className="code-line code-line--blank" aria-hidden="true" />
+          if (r.kind === 'note') return (
+            <li key={k} className="code-line code-line--note"><span className="code-gutter" /><span className="code-cmt" title={r.comment}>; {r.comment}</span></li>
+          )
+          if (r.kind === 'label') return (
+            <li key={k} className="code-line code-line--label"><span className="code-gutter" /><code className="code-label">{r.text}</code></li>
+          )
+          const on = r.idx === rip
           return (
-            <li key={i} ref={on ? cur : undefined} className="code-line" data-current={on} aria-current={on ? 'step' : undefined}>
-              <span className="code-gutter num">{on ? '▶' : ''}{i}</span>
-              <code className="code-text">
-                {labelsAt.get(i)?.map((l) => <span key={l} className="code-label">{l}:{'\n'}</span>)}
-                {line}
-              </code>
+            <li key={k} ref={on ? cur : undefined} className="code-line" data-current={on} aria-current={on ? 'step' : undefined}>
+              <span className="code-gutter num">{on ? "▶" : ""}{r.idx >= 0 ? r.idx : ""}</span>
+              <code className="code-text">{r.text}</code>
+              {r.comment && <span className="code-cmt" title={r.comment}>; {r.comment}</span>}
             </li>
           )
         })}
       </ol>
+      <div className="code-now" aria-live="polite">
+        <div className="code-now__t">Dòng đang chạy</div>
+        {halted || !curRow ? (
+          <div className="code-now__cmt">Đã dừng</div>
+        ) : (
+          <>
+            <code className="code-now__ins">{curRow.text}</code>
+            <div className={curRow.comment ? 'code-now__cmt' : 'code-now__cmt code-now__cmt--none'}>
+              {curRow.comment || '(không có chú thích)'}
+            </div>
+          </>
+        )}
+      </div>
     </Panel>
   )
 }

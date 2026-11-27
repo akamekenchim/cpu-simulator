@@ -24,3 +24,18 @@
 .app-header__proj svg { width: 1.3em; height: 1.3em; }
 .app-header__proj:hover { box-shadow: var(--sh-glow); transform: translateY(-1px); }
 .app-header__proj[aria-pressed="true"] { background: var(--c-accent); color: #1a0710; border-color: #fff; }
+
+@media (max-height: 820px) {
+  .app-header { padding: var(--sp-2) var(--sp-5); gap: var(--sp-3); }
+  .app-header__title h1 { font-size: var(--fs-xl); }
+  .app-header__title p { font-size: var(--fs-xs); }
+  .app-header__proj { width: 2.2em; height: 2.2em; }
+}
+
+@media (max-height: 820px) {
+  .app-header { flex-wrap: nowrap; padding: var(--sp-1) var(--sp-5); max-height: 56px; }
+  .app-header__title p { display: none; }
+  .app-header__title h1 { font-size: var(--fs-lg); }
+  .app-header > svg { width: 38px; height: 38px; }
+  .app-header__proj { width: 2em; height: 2em; }
+}

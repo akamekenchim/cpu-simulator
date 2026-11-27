@@ -20,3 +20,15 @@
 .panel__sub { font-size: var(--fs-sm); color: var(--c-text-muted); }
 .panel__actions { display: flex; gap: var(--sp-2); }
 .panel__body { flex: 1; min-height: 0; overflow: auto; padding: 0 var(--sp-3); }
+
+/* Viewport thấp: panel và tiêu đề gọn hơn */
+@media (max-height: 820px) {
+  .panel { padding: var(--sp-2) var(--sp-3); }
+  .panel__head { margin-bottom: var(--sp-2); padding: 0 var(--sp-2); }
+  .panel__body { padding: 0 var(--sp-2); }
+  .panel__title { font-size: var(--fs-md); }
+  .panel__corner { width: 16px; height: 16px; }
+}
+
+.panel--controls { padding: var(--sp-2) var(--sp-4); }
+.panel--controls .panel__body { padding: 0; overflow: visible; }

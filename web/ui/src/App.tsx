@@ -18,7 +18,7 @@ export default function App() {
     <div className="app">
       <Header />
       <main className="app-main">
-        <Panel gridArea="controls" title="Điều khiển (Controls)">
+        <Panel gridArea="controls" className="panel--controls">
           <ControlBar cpu={cpu} />
         </Panel>
         <CodePanel gridArea="asm" program={program} running={cpu.running} onLoadSource={cpu.loadSource} rip={state.rip} halted={state.halted} fault={state.fault} />

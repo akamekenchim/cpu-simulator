@@ -54,12 +54,13 @@ export default function ControlBar({ cpu }: { cpu: UseCpu }) {
   return (
     <div className="ctl">
       <div className="ctl__row">
-        <label className="ctl__pick">Chương trình:{' '}
-          <select className="field" value={program.id} onChange={(e) => cpu.load(Number(e.target.value))}>
+        <label className="ctl__pick"><span className="ctl__lbl">Chương trình:</span>
+          <select className="field" aria-label="Chương trình" title={desc || undefined} value={program.id} onChange={(e) => { cpu.load(Number(e.target.value)); e.currentTarget.blur() }}>
             {!programs.some((p) => p.id === program.id) && <option value={program.id}>{program.title}</option>}
             {programs.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
           </select>
         </label>
+        {desc && <span className="ctl__info" tabIndex={0} role="img" aria-label={desc} title={desc}>ⓘ</span>}
         <button className="btn" onClick={cpu.step} disabled={running || done} title="Chạy 1 lệnh (F10 / S)">
           <StepIcon />Step
         </button>
@@ -69,6 +70,9 @@ export default function ControlBar({ cpu }: { cpu: UseCpu }) {
         <button className="btn" onClick={cpu.pause} disabled={!running} title="Tạm dừng (Esc / F5 / R)">
           <PauseIcon />Pause
         </button>
+        <button className="btn" onClick={cpu.runToEnd} disabled={done} title="Chạy ngay tới HLT/lỗi, bỏ hoạt ảnh">
+          ⏭ Chạy tới cuối
+        </button>
         <button className="btn" onClick={cpu.reset} title="Đặt lại chương trình">
           <ResetIcon />Reset
         </button>
@@ -76,13 +80,16 @@ export default function ControlBar({ cpu }: { cpu: UseCpu }) {
           <span>Chậm</span>
           <input type="range" min={MIN_MS} max={MAX_MS} step={10} value={sliderVal}
             aria-label="Tốc độ chạy (kéo phải = nhanh hơn)"
-            onChange={(e) => cpu.setSpeed(MAX_MS + MIN_MS - Number(e.target.value))} />
+            onChange={(e) => cpu.setSpeed(MAX_MS + MIN_MS - Number(e.target.value))}
+            onPointerUp={(e) => e.currentTarget.blur()} />
           <span>Nhanh</span>
         </label>
         <span className={`ctl__chip ctl__chip--${chip.cls}`} aria-live="polite">
           <i className="ctl__dot" aria-hidden="true" />{chip.text}
         </span>
-        <span className="ctl__steps">Số lệnh đã chạy: <b className="num">{state.steps}</b></span>
+        <span className="ctl__steps">Số lệnh đã chạy: <b className="num">{state.steps}</b>
+          {running && <small className="ctl__limit"> · Giới hạn: {cpu.stepLimit} lệnh</small>}
+        </span>
       </div>
       {desc && <p className="ctl__desc">{desc}</p>}
       <p className="ctl__keys">Phím tắt: F10 / S = Step · F5 / R = Run / Pause · Esc = Pause</p>
