@@ -36,3 +36,10 @@ desktop.ini
 *.dmp
 *.stackdump
 core
+
+web/design_ref/
+
+doi_ten_hang_loat.py
+node_modules/
+temp/
+web/GUIDE.md
