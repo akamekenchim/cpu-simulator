@@ -1,0 +1,50 @@
+/* Design token — NƠI DUY NHẤT khai báo màu/font/spacing. Theme sáng: thêm [data-theme="light"] ghi đè các biến màu. */
+:root {
+  --c-bg: #0b0b0f;
+  --c-surface: #19191d;
+  --c-surface-2: #232328;
+  --c-frame: #8e8e98;
+  --c-line-gold: #c9a68a;
+  --c-accent: #f0679a;
+  --c-accent-strong: #e2477f;
+  --c-accent-soft: rgba(240, 103, 154, 0.16);
+  --c-text: #f5f1f4;
+  --c-text-muted: #a59fa8;
+  --c-changed: #ffb547;
+  --c-on: var(--c-accent);
+  --c-off: #3a3a42;
+  --c-danger: #ff6b6b;
+  --c-ok: #6fd3a0;
+  --g-header: linear-gradient(100deg, #5a1636 0%, #2a0f1d 45%, #0b0b0f 100%);
+  --g-button: linear-gradient(135deg, #f58bb3 0%, #e2477f 100%);
+
+  --font-ui: 'Nunito', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* base ~16px ở laptop, ~20px ở >=1920px */
+  --fs-base: clamp(16px, 0.5vw + 6.4px, 20px);
+  --fs-xs: clamp(0.75rem, 0.35vw + 0.6rem, 0.95rem);
+  --fs-sm: clamp(0.875rem, 0.4vw + 0.7rem, 1.1rem);
+  --fs-md: clamp(1rem, 0.45vw + 0.8rem, 1.25rem);
+  --fs-lg: clamp(1.15rem, 0.6vw + 0.9rem, 1.5rem);
+  --fs-xl: clamp(1.4rem, 0.8vw + 1.1rem, 1.9rem);
+  --fs-2xl: clamp(1.8rem, 1.2vw + 1.3rem, 2.6rem);
+
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px;
+  --r-sm: 8px; --r-md: 14px; --r-lg: 20px; --r-pill: 999px;
+
+  --sh-panel: 0 10px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --sh-glow: 0 0 0 1px var(--c-accent), 0 0 22px rgba(240, 103, 154, 0.45);
+
+  --t-fast: 150ms; --t-med: 250ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,23 @@
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: var(--fs-base); }
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  color: var(--c-text);
+  background-color: var(--c-bg);
+  /* sóng seigaiha rất mờ (SVG tự vẽ) */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' viewBox='0 0 80 40' fill='none' stroke='%23c9a68a' stroke-opacity='0.06' stroke-width='1'%3E%3Cg id='a'%3E%3Ccircle cx='0' cy='40' r='40'/%3E%3Ccircle cx='0' cy='40' r='30'/%3E%3Ccircle cx='0' cy='40' r='20'/%3E%3Ccircle cx='0' cy='40' r='10'/%3E%3C/g%3E%3Cuse href='%23a' x='80'/%3E%3Cuse href='%23a' x='40' y='-20'/%3E%3C/svg%3E");
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p { margin: 0; }
+button { font: inherit; color: inherit; }
+code, pre, .mono { font-family: var(--font-mono); }
+:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 2px; border-radius: var(--r-sm); }
+::selection { background: var(--c-accent-soft); }
+* { scrollbar-width: thin; scrollbar-color: var(--c-frame) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--c-off); border-radius: var(--r-pill); }
+::-webkit-scrollbar-thumb:hover { background: var(--c-accent); }
