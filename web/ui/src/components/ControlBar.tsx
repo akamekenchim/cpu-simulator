@@ -75,7 +75,8 @@ export default function ControlBar({ cpu, editor }: { cpu: UseCpu; editor: UseEd
             <option value={CUSTOM_PROGRAM_ID}>✎ Tự viết ASM</option>
           </select>
         </label>
-        {desc && <span className="ctl__info" tabIndex={0} role="img" aria-label={desc} title={desc}>ⓘ</span>}
+        {desc && <span className="ctl__info" tabIndex={0} role="img" aria-label={desc} title={`${desc}
+Phím tắt: F10 / S = Step · F5 / R = Run / Pause · Esc = Pause`}>ⓘ</span>}
         <button className="btn" onClick={withLoaded(cpu.step)} disabled={running || over || noCode} title={noCode ? noCodeTip : 'Chạy 1 lệnh (F10 / S)'}>
           <StepIcon />Step
         </button>

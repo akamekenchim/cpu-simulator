@@ -27,19 +27,23 @@
   --font-ui: 'Nunito', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-  /* base ~16px ở laptop, ~20px ở >=1920px */
-  --fs-base: clamp(16px, 0.5vw + 6.4px, 20px);
+  /* Chế độ thường (gọn): base 14px; mọi cỡ chữ là biến dùng chung. Máy chiếu chỉ ghi đè lại các biến này. */
+  --fs-base: 14px;
   --fs-base-proj: clamp(18px, 0.27vw + 14.3px, min(20px, 2.6vh)); /* ~+12% ở 1366/1500, ~+22% ở 1920; không vượt theo chiều cao */
-  --fs-xs: clamp(0.75rem, 0.35vw + 0.6rem, 0.95rem);
-  --fs-sm: clamp(0.875rem, 0.4vw + 0.7rem, 1.1rem);
-  --fs-md: clamp(1rem, 0.45vw + 0.8rem, 1.25rem);
-  --fs-lg: clamp(1.15rem, 0.6vw + 0.9rem, 1.5rem);
-  --fs-xl: clamp(1.4rem, 0.8vw + 1.1rem, 1.9rem);
-  --fs-2xl: clamp(1.8rem, 1.2vw + 1.3rem, 2.6rem);
+  --fs-xs: 0.8rem;
+  --fs-sm: 0.9rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.1rem;
+  --fs-xl: 1.3rem;
+  --fs-2xl: 1.5rem;
+  --fs-title: 1.05rem; /* tiêu đề panel */
+  --fs-code: 13px; /* ASM, thanh ghi, bộ nhớ (chỉ chế độ thường dùng, xem compact.css) */
+  --lh-code: 1.6;
+  --regs-min: 12; /* ngưỡng px: dưới ngưỡng này bảng thanh ghi bỏ dấu _ nhóm 4 số */
 
-  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px;
-  --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px;
-  --r-sm: 8px; --r-md: 14px; --r-lg: 20px; --r-pill: 999px;
+  --sp-1: 3px; --sp-2: 6px; --sp-3: 9px; --sp-4: 12px;
+  --sp-5: 16px; --sp-6: 24px; --sp-7: 36px; --sp-8: 48px;
+  --r-sm: 6px; --r-md: 10px; --r-lg: 14px; --r-pill: 999px;
 
   --sh-panel: 0 10px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.04);
   --sh-glow: 0 0 0 1px var(--c-accent), 0 0 22px rgba(240, 103, 154, 0.45);
@@ -48,9 +52,29 @@
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-/* Chế độ máy chiếu: chữ to hơn (~+25%), viền highlight dày, chữ muted tương phản hơn. */
+/* Chế độ máy chiếu: chữ to hơn chế độ thường, viền highlight dày, chữ muted tương phản hơn.
+   Muốn to/nhỏ hơn tổng thể: chỉ sửa --proj-scale. */
 :root[data-projector="on"] {
-  --fs-base: var(--fs-base-proj);
+  --proj-scale: 0.7;
+  --fs-base: calc(var(--fs-base-proj) * var(--proj-scale));
+  --fs-xs: max(11px, clamp(0.75rem, 0.35vw * var(--proj-scale) + 0.6rem, 0.95rem));
+  --fs-sm: clamp(0.875rem, 0.4vw * var(--proj-scale) + 0.7rem, 1.1rem);
+  --fs-md: clamp(1rem, 0.45vw * var(--proj-scale) + 0.8rem, 1.25rem);
+  --fs-lg: clamp(1.15rem, 0.6vw * var(--proj-scale) + 0.9rem, 1.5rem);
+  --fs-xl: clamp(1.4rem, 0.8vw * var(--proj-scale) + 1.1rem, 1.9rem);
+  --fs-2xl: clamp(1.8rem, 1.2vw * var(--proj-scale) + 1.3rem, 2.6rem);
+  --fs-title: var(--fs-lg);
+  --fs-code: var(--fs-md);
+  --regs-min: 11;
+  --sp-1: calc(4px * var(--proj-scale));
+  --sp-2: calc(8px * var(--proj-scale));
+  --sp-3: calc(12px * var(--proj-scale));
+  --sp-4: calc(16px * var(--proj-scale));
+  --sp-5: calc(24px * var(--proj-scale));
+  --sp-6: calc(32px * var(--proj-scale));
+  --sp-7: calc(48px * var(--proj-scale));
+  --sp-8: calc(64px * var(--proj-scale));
+  --r-sm: calc(8px * var(--proj-scale)); --r-md: calc(14px * var(--proj-scale)); --r-lg: calc(20px * var(--proj-scale));
   --hl-w: 7px;
   --c-text-muted: #d4cfd6;
   --c-frame: #b4b4be;
