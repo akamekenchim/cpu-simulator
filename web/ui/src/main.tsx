@@ -19,6 +19,7 @@ import './styles/base.css'
 import './styles/layout.css'
 import App from './App.tsx'
 import { createEngine } from './engine/index.ts'
+import './styles/compact.css' // phải import SAU App (CSS component) để thắng thứ tự cascade
 
 const root = createRoot(document.getElementById('root')!)
 

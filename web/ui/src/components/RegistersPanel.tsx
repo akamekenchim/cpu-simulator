@@ -70,7 +70,8 @@ export default function RegistersPanel({ state, diff, gridArea, program }: { sta
       if (!isWide || bits !== 64) { setFit(null); return }
       let fs = Math.min(base, avail / (chars * cw))
       let plain = false
-      if (fs < 12.8 && mode === 'hex') { plain = true; fs = Math.min(base, avail / (16 * cw)) }
+      const minFs = parseFloat(getComputedStyle(el).getPropertyValue('--regs-min')) || 12.8
+      if (fs < minFs && mode === 'hex') { plain = true; fs = Math.min(base, avail / (16 * cw)) }
       setFit({ fs: Math.max(11, fs), plain })
     }
     const ro = new ResizeObserver(measure)

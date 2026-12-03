@@ -26,13 +26,14 @@ export default function MemoryPanel({ gridArea, mem, diff, rsp, access, steps, f
   const [level, setLevel] = useState(0)
   const wrapRef = useRef<HTMLDivElement>(null)
   const dumpRef = useRef<HTMLDivElement>(null)
-  const need = useRef<number[]>([0, 0, 0]) // bề rộng cần của mỗi level (đo khi tràn)
+  const need = useRef<number[]>([0, 0, 0]) // bề rộng cần của mỗi level, tính theo em (đo khi tràn) để còn đúng khi đổi cỡ chữ
   const measure = useCallback(() => {
     const w = wrapRef.current, d = dumpRef.current
     if (!w || !d) return
+    const fs = parseFloat(getComputedStyle(d).fontSize) || 16
     setLevel((lv) => {
-      if (d.offsetWidth > w.clientWidth + 1 && lv < 2) { need.current[lv] = d.offsetWidth; return lv + 1 }
-      if (lv > 0 && need.current[lv - 1] > 0 && w.clientWidth >= need.current[lv - 1]) return lv - 1
+      if (d.offsetWidth > w.clientWidth + 1 && lv < 2) { need.current[lv] = d.offsetWidth / fs; return lv + 1 }
+      if (lv > 0 && need.current[lv - 1] > 0 && w.clientWidth >= need.current[lv - 1] * fs) return lv - 1
       return lv
     })
   }, [])

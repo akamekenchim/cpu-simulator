@@ -18,7 +18,7 @@ export default function FlagsPanel({ flags, diff, gridArea }: { flags: Flags; di
           return (
             <div key={`${k}:${on}`} className="flag" role="status" aria-pressed={on}
               aria-label={`${name} ${on ? 'bật' : 'tắt'}: ${label}`}
-              data-on={on} data-changed={diff.flags.has(k)} title={tip}>
+              data-on={on} data-changed={diff.flags.has(k)} title={`${name}: ${label}. ${tip}`}>
               <span className="flag__name">{name}</span>
               <span className="flag__bit num">{on ? '1' : '0'}</span>
               <span className="flag__label">{label}</span>
