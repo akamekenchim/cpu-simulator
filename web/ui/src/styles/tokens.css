@@ -52,22 +52,29 @@
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-/* Chế độ máy chiếu: chữ to hơn (~+25%), viền highlight dày, chữ muted tương phản hơn. */
+/* Chế độ máy chiếu: chữ to hơn chế độ thường, viền highlight dày, chữ muted tương phản hơn.
+   Muốn to/nhỏ hơn tổng thể: chỉ sửa --proj-scale. */
 :root[data-projector="on"] {
-  --fs-base: var(--fs-base-proj);
-  /* Giá trị gốc (trước khi làm gọn) */
-  --fs-xs: clamp(0.75rem, 0.35vw + 0.6rem, 0.95rem);
-  --fs-sm: clamp(0.875rem, 0.4vw + 0.7rem, 1.1rem);
-  --fs-md: clamp(1rem, 0.45vw + 0.8rem, 1.25rem);
-  --fs-lg: clamp(1.15rem, 0.6vw + 0.9rem, 1.5rem);
-  --fs-xl: clamp(1.4rem, 0.8vw + 1.1rem, 1.9rem);
-  --fs-2xl: clamp(1.8rem, 1.2vw + 1.3rem, 2.6rem);
+  --proj-scale: 0.7;
+  --fs-base: calc(var(--fs-base-proj) * var(--proj-scale));
+  --fs-xs: max(11px, clamp(0.75rem, 0.35vw * var(--proj-scale) + 0.6rem, 0.95rem));
+  --fs-sm: clamp(0.875rem, 0.4vw * var(--proj-scale) + 0.7rem, 1.1rem);
+  --fs-md: clamp(1rem, 0.45vw * var(--proj-scale) + 0.8rem, 1.25rem);
+  --fs-lg: clamp(1.15rem, 0.6vw * var(--proj-scale) + 0.9rem, 1.5rem);
+  --fs-xl: clamp(1.4rem, 0.8vw * var(--proj-scale) + 1.1rem, 1.9rem);
+  --fs-2xl: clamp(1.8rem, 1.2vw * var(--proj-scale) + 1.3rem, 2.6rem);
   --fs-title: var(--fs-lg);
   --fs-code: var(--fs-md);
-  --regs-min: 12.8;
-  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px;
-  --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px;
-  --r-sm: 8px; --r-md: 14px; --r-lg: 20px;
+  --regs-min: 11;
+  --sp-1: calc(4px * var(--proj-scale));
+  --sp-2: calc(8px * var(--proj-scale));
+  --sp-3: calc(12px * var(--proj-scale));
+  --sp-4: calc(16px * var(--proj-scale));
+  --sp-5: calc(24px * var(--proj-scale));
+  --sp-6: calc(32px * var(--proj-scale));
+  --sp-7: calc(48px * var(--proj-scale));
+  --sp-8: calc(64px * var(--proj-scale));
+  --r-sm: calc(8px * var(--proj-scale)); --r-md: calc(14px * var(--proj-scale)); --r-lg: calc(20px * var(--proj-scale));
   --hl-w: 7px;
   --c-text-muted: #d4cfd6;
   --c-frame: #b4b4be;

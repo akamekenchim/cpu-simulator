@@ -1,6 +1,5 @@
-/* Chế độ thường GỌN: mọi rule ở đây có tiền tố :root:not([data-projector="on"]) nên chế độ máy chiếu KHÔNG bị ảnh hưởng.
-   Import sau cùng (main.tsx). Cỡ chữ/spacing/bo góc chủ yếu đã đổi qua biến trong tokens.css; file này chỉ chứa
-   phần không diễn tả được bằng biến (bố cục header, hàng điều khiển, cờ, rip, code-now...). */
+/* Giao diện gọn, import sau cùng (main.tsx). Rule có tiền tố :root:not([data-projector="on"]) chỉ áp dụng cho chế độ thường;
+   bố cục cột và mục "Máy chiếu" ở cuối file là ngoại lệ. Cỡ chữ/spacing/bo góc nằm ở tokens.css. */
 
 /* ---------- Header: thanh mảnh 48px, logo + tên + phụ đề cùng hàng ---------- */
 :root:not([data-projector="on"]) .app-header {
@@ -110,10 +109,10 @@
 :root:not([data-projector="on"]) .stack-off { font-size: var(--fs-xs); }
 :root:not([data-projector="on"]) .code-line--label .code-label { margin-left: 0; }
 
-/* ---------- Bố cục >=1100px: Thanh ghi + Cờ + Stack ở cột giữa, Bộ nhớ trọn chiều cao cột phải ---------- */
+/* ---------- Bố cục >=1100px (CẢ HAI chế độ): Thanh ghi + Cờ + Stack ở cột giữa, Bộ nhớ trọn chiều cao cột phải ---------- */
 @media (min-width: 1100px) {
-  :root:not([data-projector="on"]) .app-col { display: contents; }
-  :root:not([data-projector="on"]) .app-main {
+  :root .app-col { display: contents; }
+  :root .app-main {
     gap: var(--sp-3); padding: var(--sp-3) var(--sp-4);
     grid-template-columns: minmax(280px, 1.1fr) minmax(0, 1fr) minmax(370px, 0.72fr);
     grid-template-rows: auto auto auto minmax(0, 1fr);
@@ -131,4 +130,16 @@
 }
 @media (max-width: 1099px) {
   :root:not([data-projector="on"]) .app-main > .panel--controls { min-height: 0; }
+}
+
+/* ---------- Máy chiếu: các kích thước px cứng cũng theo --proj-scale ---------- */
+:root[data-projector="on"] .regs-row { min-height: calc(28px * var(--proj-scale)); }
+:root[data-projector="on"] .regs-rip { min-height: calc(36px * var(--proj-scale)); }
+:root[data-projector="on"] .panel__corner { width: calc(22px * var(--proj-scale)); height: calc(22px * var(--proj-scale)); }
+:root[data-projector="on"] .app-header > svg { width: calc(56px * var(--proj-scale)); height: calc(56px * var(--proj-scale)); }
+/* Màn hình thấp: ô cờ một dòng, hàng stack sát hơn để Stack đủ chỗ */
+@media (min-width: 1100px) and (max-height: 820px) {
+  :root[data-projector="on"] .flag { flex-direction: row; justify-content: center; align-items: baseline; gap: var(--sp-2); padding: 2px var(--sp-2); }
+  :root[data-projector="on"] .flag__label { display: none; }
+  :root[data-projector="on"] .stack-cell { padding-block: 0; }
 }
