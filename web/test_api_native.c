@@ -75,8 +75,8 @@ int main(void) {
        && api_error_line(1) == 2 && api_error_line(2) == 3);
     ok("thong bao loi", strcmp(api_error_msg(0), "mov cần 2 toán hạng (đang có 1)") == 0
        && strstr(api_error_msg(2), "nope") != NULL && api_error_msg(3)[0] == '\0' && api_error_line(3) == 0);
-    ok("giu chuong trinh + state cu", api_inst_count() == 7 && api_steps() == 2 && api_rip() == 2
-       && strcmp(api_inst_text(5), "jle loop") == 0);
+    ok("loi -> bo chuong trinh + reset CPU", api_inst_count() == 0 && api_steps() == 0 && api_rip() == 0
+       && api_step() == 0 && api_steps() == 0);
     ok("nap lai thanh cong -> xoa loi", api_load_source(DEMO[0]) == 0 && api_error_count() == 0 && api_steps() == 0);
 
     // --- demo 1: little-endian + accesses + mem_version ---

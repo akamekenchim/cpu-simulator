@@ -149,8 +149,13 @@ export function useCpu(engineArg: CpuEngine, initialProgramId?: number): UseCpu 
 
   const loadSource = useCallback((src: string): ParseError[] => {
     const r = engine.loadSource(src);
-    if (!r.ok) return r.errors;   // previous program + state are untouched
     setRun(false);
+    if (!r.ok) {
+      // Compile failed: C (api_load_source) already wiped registers/flags/memory/stack;
+      // re-read the state so the UI shows the reset CPU.
+      resync();
+      return r.errors;
+    }
     setProgram(r.program);
     resync();
     return [];

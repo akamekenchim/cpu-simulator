@@ -110,7 +110,7 @@ export class WasmCpu implements CpuEngine {
 
   loadSource(source: string): LoadSourceResult {
     const r = this.parse(source);
-    if (!r.ok) return r;   // C kept the old program and cpu state
+    if (!r.ok) return r;   // C dropped the old program and reset the cpu
     const program: ProgramInfo = { id: CUSTOM_PROGRAM_ID, title: 'Chương trình của bạn', source, ...r.parsed };
     return { ok: true, program };
   }

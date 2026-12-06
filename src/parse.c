@@ -599,7 +599,7 @@ static bool finalize(const RawOperand *o, int bits, Operand *out, char *err) {
 // twoOps(): checks + size inference for mov/add/sub/cmp/imul. op = mnemonic for messages.
 static bool two_ops(Span op, const RawOperand *d, const RawOperand *s, Inst *in, char *err) {
     if(d->kind == RAW_IMM || d->kind == RAW_LABEL){
-        return fail(err, "Toán hạng đích của %.*s phải là thanh ghi hoặc bộ nhớ", op.n, op.p);
+        return fail(err, "'%.*s' không phải là thanh ghi hay bộ nhớ dùng được cho toán hạng đích của %.*s", d->text.n, d->text.p, op.n, op.p);
     }
     if(d->kind == RAW_MEM && s->kind == RAW_MEM){
         return fail(err, "%.*s không cho phép cả hai toán hạng đều là bộ nhớ", op.n, op.p);

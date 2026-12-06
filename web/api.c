@@ -52,10 +52,14 @@ EMSCRIPTEN_KEEPALIVE void api_reset(void) {
 }
 
 // Returns the number of errors. 0: program replaced and CPU reset.
-// >0: the previous program AND the CPU state are untouched; errors via api_error_*.
+// >0: no program is loaded any more and the CPU is reset to zero; errors via api_error_*.
 EMSCRIPTEN_KEEPALIVE int api_load_source(const char *src) {
     int n = asm_parse(src, &parse_tmp);
     if(n > 0){
+        // Compile failed: drop the previous program and wipe the CPU (registers, flags, memory,
+        // stack) so stale state is never mistaken for the result of the broken code.
+        loaded = false;
+        api_reset();
         return n;
     }
     asm_prog = parse_tmp;
