@@ -12,6 +12,7 @@ Trình mô phỏng CPU x86-64 thu nhỏ để học assembly: chạy từng lệ
 - Chế độ máy chiếu cho lớp học.
 
 Các lệnh hỗ trợ: `mov`, `movzx`, `lea`, `add`, `sub`, `imul`, `cmp`, `jmp`, các lệnh nhảy có điều kiện (`je`, `jle`, `ja`...) và `hlt`.
+Có thông báo lỗi đầy đủ, các cờ OF, ZF, CF, SF.
 
 ## Chạy trên máy
 
