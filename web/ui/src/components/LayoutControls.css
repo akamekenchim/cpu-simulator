@@ -1,0 +1,15 @@
+/* Nút bố cục trên header: cùng kiểu nút máy chiếu (nền tối mờ, viền trắng trên dải gradient). */
+.app-header__btn { display: inline-flex; align-items: center; gap: var(--sp-2); height: 30px; padding: 0 var(--sp-3); border-radius: var(--r-pill);
+  cursor: pointer; font-size: var(--fs-sm); font-weight: 700; white-space: nowrap;
+  background: rgba(0,0,0,.35); color: #fff; border: 1.5px solid rgba(255,255,255,.7); transition: box-shadow var(--t-fast), transform var(--t-fast); }
+.app-header__btn:hover { box-shadow: var(--sh-glow); transform: translateY(-1px); }
+.app-header__btn[aria-pressed="true"] { background: var(--c-accent); color: #1a0710; border-color: #fff; }
+.app-header__btn kbd { font-family: var(--font-mono); font-size: var(--fs-xs); padding: 0 4px; border: 1px solid currentColor; border-radius: 4px; opacity: .75; }
+:root[data-projector="on"] .app-header__btn { height: auto; padding: var(--sp-1) var(--sp-3); }
+
+/* A− 100% A+ */
+.zoom { display: inline-flex; border: 1px solid var(--c-frame); border-radius: var(--r-pill); overflow: hidden; flex: none; }
+.zoom button { background: transparent; border: 0; padding: 1px var(--sp-2); font-size: var(--fs-xs); font-weight: 800; color: var(--c-text-muted); cursor: pointer; transition: background var(--t-fast); }
+.zoom button:hover:not(:disabled) { color: var(--c-accent); background: var(--c-accent-soft); }
+.zoom button:disabled { opacity: .35; cursor: not-allowed; }
+.zoom .zoom__v { min-width: 3.4em; border-inline: 1px solid var(--c-off); font-weight: 700; text-align: center; }

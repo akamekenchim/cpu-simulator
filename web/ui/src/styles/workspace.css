@@ -1,0 +1,56 @@
+/* Bố cục người dùng chỉnh được (hooks/useLayout.ts). Import SAU compact.css (main.tsx) để thắng cascade.
+   - Tay nắm kéo giãn .rz (chỉ >= 1100px)
+   - Chế độ Mở rộng Bộ nhớ / Stack: .app-main[data-big="true"]
+   - Cỡ chữ code: biến --code-zoom (đặt inline trên .app-main) */
+
+/* ---------- Cỡ chữ code (cả chế độ thường và máy chiếu) ---------- */
+:root .code-panel .code-list,
+:root .code-panel .asm-ed { font-size: calc(var(--fs-code) * var(--code-zoom, 1)); }
+:root .code-panel .asm-ed { --ed-lh: calc(var(--fs-code) * var(--code-zoom, 1) * var(--lh-code)); }
+:root .code-panel .code-line--blank { min-height: calc(var(--fs-code) * var(--code-zoom, 1) * var(--lh-code)); }
+.code-panel .panel__actions { align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+
+/* ---------- Tay nắm kéo giãn: nằm trong khe giữa 2 panel ---------- */
+.rz { display: none; }
+@media (min-width: 1100px) {
+  .rz { display: block; position: relative; z-index: 6; touch-action: none; }
+  .rz--col { width: 12px; justify-self: end; align-self: stretch; cursor: col-resize; transform: translateX(calc(50% + var(--sp-3) / 2)); }
+  .rz--row { height: 12px; align-self: end; justify-self: stretch; cursor: row-resize; transform: translateY(calc(50% + var(--sp-3) / 2)); }
+  .rz::after { content: ''; position: absolute; border-radius: var(--r-pill); background: transparent; transition: background var(--t-fast), box-shadow var(--t-fast); }
+  .rz--col::after { top: 12%; bottom: 12%; left: 50%; width: 3px; transform: translateX(-50%); }
+  .rz--row::after { left: 12%; right: 12%; top: 50%; height: 3px; transform: translateY(-50%); }
+  /* nét mờ cố định để biết chỗ kéo được; sáng hồng khi rê / kéo */
+  .rz--col::before, .rz--row::before { content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border-radius: var(--r-pill); background: var(--c-frame); opacity: .35; }
+  .rz--col::before { width: 3px; height: 28px; }
+  .rz--row::before { width: 28px; height: 3px; }
+  .rz:hover::after, .rz[data-drag="true"]::after { background: var(--c-accent); box-shadow: 0 0 10px rgba(240, 103, 154, .6); }
+  .rz:hover::before, .rz[data-drag="true"]::before { opacity: 0; }
+  body.is-resizing-col, body.is-resizing-col * { cursor: col-resize !important; user-select: none; }
+  body.is-resizing-row, body.is-resizing-row * { cursor: row-resize !important; user-select: none; }
+}
+
+/* ---------- Chế độ Mở rộng Bộ nhớ / Stack ----------
+   Thường:   controls / asm | thanh ghi+cờ+stack | bộ nhớ
+   Mở rộng:  controls / asm | THANH GHI LIÊN QUAN (dải ngang) / asm | bộ nhớ | stack */
+@media (min-width: 1100px) {
+  :root .app-main[data-big="true"] {
+    /* Tỉ lệ code : bộ nhớ : stack ~ 1.23 : 1.39 : 1 (theo ảnh người dùng chốt). Cột Bộ nhớ có sàn
+       ~48 lần cỡ chữ code (~620px ở 13px) để luôn đủ 16 byte/hàng + ASCII; màn hẹp thì code/stack nhường. */
+    grid-template-columns: minmax(260px, 1.23fr) minmax(calc(var(--fs-code) * 48), 1.39fr) minmax(280px, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "controls controls controls"
+      "asm strip strip"
+      "asm memory stack";
+  }
+  .app-main[data-big="true"] .rr-panel { max-height: 34vh; }
+}
+@media (max-width: 1099px) {
+  .app-main[data-big="true"] {
+    grid-template-areas: "controls controls" "asm asm" "strip strip" "memory stack";
+  }
+  .app-main[data-big="true"] > .rr-panel { min-height: 0; }
+}
+@media (max-width: 759px) {
+  .app-main[data-big="true"] { grid-template-areas: "controls" "asm" "strip" "memory" "stack"; }
+}

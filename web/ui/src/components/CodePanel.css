@@ -29,3 +29,9 @@
 .code-copy { font-size: var(--fs-sm); padding-block: 2px; width: 9.5rem; max-width: 9.5rem; text-overflow: ellipsis; }
 .code-panel .panel__title { white-space: nowrap; }
 .code-panel .code-errors { flex: none; }
+
+/* Cuộn ngang khi dòng dài (mọi chế độ, mọi cỡ chữ): KHÔNG cắt "…" chú thích nữa.
+   Grid 1 cột minmax(100%, max-content): mọi dòng rộng bằng dòng dài nhất -> nền dòng đang chạy phủ hết khi cuộn. */
+.code-panel .code-list { display: grid; grid-template-columns: minmax(100%, max-content); align-content: start; overflow: auto; }
+.code-panel .code-line { white-space: pre; }
+.code-panel .code-cmt { flex: none; overflow: visible; text-overflow: clip; white-space: pre; }

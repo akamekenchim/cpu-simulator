@@ -20,6 +20,7 @@ import './styles/layout.css'
 import App from './App.tsx'
 import { createEngine } from './engine/index.ts'
 import './styles/compact.css' // phải import SAU App (CSS component) để thắng thứ tự cascade
+import './styles/workspace.css' // kéo giãn, chế độ Mở rộng, cỡ chữ code — sau compact.css
 
 const root = createRoot(document.getElementById('root')!)
 

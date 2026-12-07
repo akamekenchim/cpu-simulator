@@ -4,22 +4,22 @@ import type { MemAccess, MemRange, StateDiff } from '../engine/types'
 import { byteHex, hex } from '../utils/format'
 import './MemoryPanel.css'
 
-const WIN = 256
+const WIN = 256 // mặc định; chế độ Mở rộng truyền win lớn hơn
 const SIZE = 65536
-interface Props { gridArea?: string; mem: Uint8Array; diff: StateDiff; rsp: number; rbp: number; access: MemAccess; steps: number; focusAddr?: number | null }
+interface Props { win?: number; gridArea?: string; mem: Uint8Array; diff: StateDiff; rsp: number; rbp: number; access: MemAccess; steps: number; focusAddr?: number | null }
 
 const inR = (a: number, rs: readonly MemRange[]) => rs.some((r) => a >= r.addr && a < r.addr + r.size)
-const clampBase = (a: number) => Math.max(0, Math.min(SIZE - WIN, Math.floor(a / 16) * 16))
+const clampBase = (a: number, win: number) => Math.max(0, Math.min(SIZE - win, Math.floor(a / 16) * 16))
 
-export default function MemoryPanel({ gridArea, mem, diff, rsp, access, steps, focusAddr }: Props) {
+export default function MemoryPanel({ win = WIN, gridArea, mem, diff, rsp, access, steps, focusAddr }: Props) {
   const [base, setBase] = useState(0x1000)
   const [text, setText] = useState('1000')
-  const go = (a: number) => { const b = clampBase(a); setBase(b); setText(hex(b)) }
+  const go = (a: number) => { const b = clampBase(a, win); setBase(b); setText(hex(b)) }
   // Nhảy tới địa chỉ mới ghi: cập nhật ngay khi render (không dùng effect)
   const [prevFocus, setPrevFocus] = useState(focusAddr)
   if (focusAddr !== prevFocus) {
     setPrevFocus(focusAddr)
-    if (focusAddr != null && (focusAddr < base || focusAddr >= base + WIN)) go(focusAddr - 32)
+    if (focusAddr != null && (focusAddr < base || focusAddr >= base + win)) go(focusAddr - 32)
   }
 
   // level 0: 16 byte/hàng + ASCII; 1: 8 byte/hàng + ASCII; 2: 8 byte/hàng, ẩn ASCII
@@ -62,21 +62,22 @@ export default function MemoryPanel({ gridArea, mem, diff, rsp, access, steps, f
   const submit = () => { const n = parseInt(text.replace(/^0x/i, ''), 16); if (!Number.isNaN(n)) go(n) }
   const actions = (
     <div className="mem-ctl">
-      <button className="chip" onClick={() => go(base - WIN)} aria-label="Lùi 256 byte" title="Lùi 256 byte">◀</button>
+      <button className="chip" onClick={() => go(base - win)} aria-label={`Lùi ${win} byte`} title={`Lùi ${win} byte`}>◀</button>
       <label className="mem-addr" title="Nhập địa chỉ hex rồi Enter">0x
         <input className="field" value={text} size={5} aria-label="Địa chỉ bắt đầu (hex)"
           onChange={(e) => setText(e.target.value)} onBlur={submit}
           onKeyDown={(e) => e.key === 'Enter' && submit()} />
       </label>
-      <button className="chip" onClick={() => go(base + WIN)} aria-label="Tiến 256 byte" title="Tiến 256 byte">▶</button>
+      <button className="chip" onClick={() => go(base + win)} aria-label={`Tiến ${win} byte`} title={`Tiến ${win} byte`}>▶</button>
       <button className="chip" onClick={() => go(0)}>0x0000</button>
       <button className="chip" onClick={() => go(0x1000)}>0x1000</button>
       <button className="chip" onClick={() => go(rsp - 64)} title="Nhảy tới vùng quanh rsp">Stack (rsp)</button>
     </div>
   )
   const rows = []
-  for (let r = 0; r < WIN / perRow; r++) {
+  for (let r = 0; r < win / perRow; r++) {
     const a0 = base + r * perRow
+    if (a0 >= SIZE) break
     const cells = []
     let ascii = ''
     for (let c = 0; c < perRow; c++) {
@@ -99,7 +100,7 @@ export default function MemoryPanel({ gridArea, mem, diff, rsp, access, steps, f
     )
   }
   return (
-    <Panel gridArea={gridArea} title="Bộ nhớ (Memory)" subtitle={`0x${hex(base, 4)} – 0x${hex(base + WIN - 1, 4)}`} actions={actions} className="mem-panel">
+    <Panel gridArea={gridArea} title="Bộ nhớ (Memory)" subtitle={`0x${hex(base, 4)} – 0x${hex(base + win - 1, 4)}`} actions={actions} className="mem-panel">
       <p className="mem-legend"><i className="mem-sw mem-sw--read" /> vừa đọc <i className="mem-sw mem-sw--write" /> vừa ghi</p>
       <div ref={wrapRef} className="mem-wrap"><div ref={dumpRef} className="mem-dump num">{rows}</div></div>
     </Panel>
