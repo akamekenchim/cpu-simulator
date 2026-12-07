@@ -19,3 +19,4 @@
 .regs-wrap[data-wide="true"] .regs-name { min-width: 2em; font-size: calc(var(--fs-md) * 0.85); }
 .regs-wrap[data-wide="true"] .regs-row { padding: 2px 4px; column-gap: 4px; }
 .regs-sub { margin-left: auto; text-align: right; font-size: var(--fs-xs); color: var(--c-text-muted); font-family: var(--font-mono); line-height: 1.2; }
+.regs-rip--idle .regs-rip__v { color: var(--c-text-muted); font-style: italic; }

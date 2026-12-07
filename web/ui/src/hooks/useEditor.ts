@@ -4,6 +4,15 @@
 // Model: `custom` = the dropdown is on "Tự viết ASM". The draft is assembled lazily: Step / Run /
 // Run-to-end / Reset call ensureLoaded(), which loads the draft into the engine when it differs
 // from what is currently loaded (or when the loaded program is not the custom one).
+//
+// Rule: when the code on screen differs from the code the engine runs, the CPU is zeroed
+// (cpu.reset(): registers, flags, memory, steps). Otherwise a student would see a demo's or an
+// old draft's state and think their own code produced it. Concretely:
+//  - select(custom) from a demo resets once (re-selecting custom while already custom does not);
+//  - setDraft / copyDemo reset ONCE at the clean -> dirty transition, not on every keystroke.
+// loadedRef is NOT cleared by the reset, so ensureLoaded still loads only when the text changed;
+// editing the text back to exactly the loaded source makes it clean again with the CPU at the
+// program start, which is fine.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CUSTOM_PROGRAM_ID, type ParseError } from '../engine/types.ts';
@@ -37,7 +46,9 @@ export function useEditor(cpu: UseCpu): UseEditor {
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   // Synchronous mirror of loadedSrc: several actions in one tick must load only once.
   const loadedRef = useRef<string | null>(null);
-  const { pause, load, loadSource } = cpu;
+  // Synchronous mirror of `custom` so select() can tell "already custom" without a stale closure.
+  const customRef = useRef(false);
+  const { load, loadSource, reset } = cpu;
   const isCustomLoaded = cpu.program.id === CUSTOM_PROGRAM_ID;
   const clean = custom && isCustomLoaded && loadedSrc === draft;
   const blank = draft.trim() === '';
@@ -46,16 +57,35 @@ export function useEditor(cpu: UseCpu): UseEditor {
   const live = useRef({ draft, clean, blank });
   useEffect(() => { live.current = { draft, clean, blank }; });
 
-  const setDraft = useCallback((src: string) => { setDraftState(src); setErrors([]); }, []);
+  // Draft is about to become `src`: if the engine was running exactly the old draft and `src`
+  // differs from the loaded text, zero the CPU. live.current.clean is flipped synchronously so a
+  // second change in the same tick (before the effect refreshes `live`) does not reset again.
+  const leaveClean = useCallback((src: string) => {
+    if (live.current.clean && src !== loadedRef.current) {
+      live.current = { ...live.current, clean: false };
+      reset();
+    }
+  }, [reset]);
+
+  const setDraft = useCallback((src: string) => {
+    leaveClean(src);
+    setDraftState(src);
+    setErrors([]);
+  }, [leaveClean]);
 
   const select = useCallback((id: number) => {
     setErrors([]);
-    if (id === CUSTOM_PROGRAM_ID) { pause(); setCustom(true); return; }
+    if (id === CUSTOM_PROGRAM_ID) {
+      // Already in custom mode: nothing on screen changes, keep the CPU as is.
+      if (!customRef.current) { customRef.current = true; reset(); setCustom(true); }
+      return;
+    }
+    customRef.current = false;
     setCustom(false);
     setLoadedSrc(null);
     loadedRef.current = null;
     load(id);
-  }, [pause, load]);
+  }, [reset, load]);
 
   const ensureLoaded = useCallback((): boolean => {
     const { draft: d, blank: b } = live.current;
@@ -71,8 +101,8 @@ export function useEditor(cpu: UseCpu): UseEditor {
 
   const copyDemo = useCallback((id: number) => {
     const d = DEMOS.find((x) => x.id === id);
-    if (d) { setDraftState(d.source); setErrors([]); }
-  }, []);
+    if (d) { leaveClean(d.source); setDraftState(d.source); setErrors([]); }
+  }, [leaveClean]);
 
   return { custom, draft, errors, blank, clean, setDraft, select, ensureLoaded, copyDemo };
 }

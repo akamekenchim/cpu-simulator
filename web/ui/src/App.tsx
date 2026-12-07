@@ -72,7 +72,7 @@ export default function App({ engine }: { engine: CpuEngine }) {
           <RelatedRegsPanel gridArea="strip" state={state} diff={diff} program={program} live={live} />
         ) : (
           <div className="app-col app-col--2">
-            <RegistersPanel gridArea="regs" state={state} diff={diff} program={program} />
+            <RegistersPanel gridArea="regs" state={state} diff={diff} program={program} live={live} />
             <FlagsPanel gridArea="flags" flags={state.flags} diff={diff} />
           </div>
         )}

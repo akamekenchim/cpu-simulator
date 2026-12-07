@@ -31,7 +31,7 @@ function HexValue({ v, plain }: { v: bigint; plain?: boolean }) {
   return <>{groups}</>
 }
 
-export default function RegistersPanel({ state, diff, gridArea, program }: { state: CpuState; diff: StateDiff; gridArea?: string; program?: ProgramInfo }) {
+export default function RegistersPanel({ state, diff, gridArea, program, live = true }: { state: CpuState; diff: StateDiff; gridArea?: string; program?: ProgramInfo; live?: boolean }) {
   const [mode, setMode] = useState<Mode>('hex')
   const [bits, setBits] = useState<RegWidth>(64)
   const modes: [Mode, string, string][] = [
@@ -118,12 +118,21 @@ export default function RegistersPanel({ state, diff, gridArea, program }: { sta
     <Panel gridArea={gridArea} title="Thanh ghi (Registers)">
       {toolbar}
       <div className="regs-wrap" ref={wrapRef} data-wide={wide} style={fit ? ({ '--regs-fs': `${fit.fs}px` } as React.CSSProperties) : undefined}>
-        <div className="regs-rip" title="rip là chỉ số lệnh (lệnh thứ mấy), còn số dòng là vị trí trong mã nguồn"
-          key={`rip${state.rip}`} data-changed={diff.rip}>
-          <span className="regs-name">rip</span>
-          <span className="regs-rip__v num">lệnh #{state.rip}{program?.srcLine?.[state.rip] != null ? ` · dòng ${program.srcLine[state.rip]}` : ''}</span>
-          <span className="regs-hint">lệnh kế tiếp</span>
-        </div>
+        {live ? (
+          <div className="regs-rip" title="rip là chỉ số lệnh (lệnh thứ mấy), còn số dòng là vị trí trong mã nguồn"
+            key={`rip${state.rip}`} data-changed={diff.rip}>
+            <span className="regs-name">rip</span>
+            <span className="regs-rip__v num">lệnh #{state.rip}{program?.srcLine?.[state.rip] != null ? ` · dòng ${program.srcLine[state.rip]}` : ''}</span>
+            <span className="regs-hint">lệnh kế tiếp</span>
+          </div>
+        ) : (
+          <div className="regs-rip regs-rip--idle" data-changed={false}
+            title="Code đang soạn chưa được nạp vào engine nên chưa có rip tương ứng. Bấm Step hoặc Run để nạp code mới.">
+            <span className="regs-name">rip</span>
+            <span className="regs-rip__v num">— · chưa nạp code đang soạn</span>
+            <span className="regs-hint">bấm Step / Run</span>
+          </div>
+        )}
         <div className="regs-cols">
           <ul className="regs-list">{COL1.map(row)}</ul>
           <ul className="regs-list">{COL2.map(row)}</ul>
